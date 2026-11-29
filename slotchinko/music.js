@@ -96,23 +96,63 @@
   const BOSS_THEMES = {
     // Heartless rugged Miami Vice: cold A Phrygian / minor-2nd tension.
     sonny: [
-      [[0, 3, 7], [1, 5, 8], [-2, 1, 5], [0, 3, 7]],
-      [[0, 3, 7], [0, 3, 7], [1, 5, 8], [-5, -2, 2]]
+      [
+        [0, 3, 7],
+        [1, 5, 8],
+        [-2, 1, 5],
+        [0, 3, 7]
+      ],
+      [
+        [0, 3, 7],
+        [0, 3, 7],
+        [1, 5, 8],
+        [-5, -2, 2]
+      ]
     ],
     // Pumping clubscene soundtrack: driving Dorian / minor club lift.
     undertow: [
-      [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-2, 2, 5]],
-      [[0, 3, 7], [-4, 0, 3], [5, 8, 12], [-2, 2, 5]]
+      [
+        [0, 3, 7],
+        [-2, 2, 5],
+        [-4, 0, 3],
+        [-2, 2, 5]
+      ],
+      [
+        [0, 3, 7],
+        [-4, 0, 3],
+        [5, 8, 12],
+        [-2, 2, 5]
+      ]
     ],
     // Mathematical reflection: palindromic chords (bar 0<->3, bar 1<->2).
     mirror: [
-      [[0, 3, 7], [-4, 0, 3], [-4, 0, 3], [0, 3, 7]],
-      [[0, 3, 7], [5, 8, 12], [5, 8, 12], [0, 3, 7]]
+      [
+        [0, 3, 7],
+        [-4, 0, 3],
+        [-4, 0, 3],
+        [0, 3, 7]
+      ],
+      [
+        [0, 3, 7],
+        [5, 8, 12],
+        [5, 8, 12],
+        [0, 3, 7]
+      ]
     ],
     // Dynamic celebratory finale that plays with the player.
     house: [
-      [[0, 3, 7], [3, 7, 10], [-4, 0, 3], [-2, 2, 5]],
-      [[-4, 0, 3], [-2, 2, 5], [0, 3, 7], [3, 7, 10]]
+      [
+        [0, 3, 7],
+        [3, 7, 10],
+        [-4, 0, 3],
+        [-2, 2, 5]
+      ],
+      [
+        [-4, 0, 3],
+        [-2, 2, 5],
+        [0, 3, 7],
+        [3, 7, 10]
+      ]
     ]
   };
   const FORM = ["A", "B", "A", "C"];
@@ -333,7 +373,19 @@
     const chunks = [];
     // Only sequential musical cursor fields belong in SNAP; externally-set state (mood, tempo, boss, tier, close, hype)
     // must NOT be overwritten when flush() rewinds to a dropped pre-rendered bar.
-    const SNAP = ["bar", "prog", "seed", "intensity", "fq", "drum", "arp", "motif", "rhythm", "pendingBig", "mirrorPhrase"];
+    const SNAP = [
+      "bar",
+      "prog",
+      "seed",
+      "intensity",
+      "fq",
+      "drum",
+      "arp",
+      "motif",
+      "rhythm",
+      "pendingBig",
+      "mirrorPhrase"
+    ];
     const cloneSnap = v => (v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v);
     const snapshot = () => {
       const o = { lv: { ...(st.lv || {}) } };
@@ -622,9 +674,20 @@
       r("bass", bassLv);
       // The last hand always has its heartbeat; the shop never has drums.
       r("drums", fail || shop ? 0 : last ? 0.5 : bossKey ? 0.72 : i > 0.33 ? 0.5 + (i - 0.33) * 0.5 : 0);
-      const hatLv = fail || shop ? 0 :
-        bossKey === "undertow" ? 0.095 : bossKey ? 0.075 :
-        last ? (st.close ? 0.04 : 0) : i > 0.4 ? 0.045 + (i - 0.4) * 0.05 : 0;
+      const hatLv =
+        fail || shop
+          ? 0
+          : bossKey === "undertow"
+            ? 0.095
+            : bossKey
+              ? 0.075
+              : last
+                ? st.close
+                  ? 0.04
+                  : 0
+                : i > 0.4
+                  ? 0.045 + (i - 0.4) * 0.05
+                  : 0;
       r("hats", hatLv);
       const arpLv = fail ? 0 : shop ? 0.03 : bossKey ? 0.11 : i > 0.2 ? 0.07 + i * 0.05 : 0;
       r("arp", arpLv);
@@ -635,7 +698,8 @@
       const secLift = sec === "B" ? 1.12 : sec === "C" ? 1.06 : 1;
       const lastScale = last ? (bossKey ? 0.85 : 0.6) : 1;
       const baseFq = fail ? 500 : shop ? 1650 : (1100 + i * i * 5200) * lastScale * secLift;
-      const fq = bossKey === "sonny" ? Math.min(baseFq, 2600) : bossKey === "undertow" ? Math.max(baseFq, 3200) : baseFq;
+      const fq =
+        bossKey === "sonny" ? Math.min(baseFq, 2600) : bossKey === "undertow" ? Math.max(baseFq, 3200) : baseFq;
       n.tone.frequency.cancelScheduledValues(t);
       n.tone.frequency.setValueAtTime(n.tone.frequency.value, t);
       n.tone.frequency.exponentialRampToValueAtTime(fq, t + (st.cut ? 0.3 : 2));
@@ -732,8 +796,7 @@
           for (let k = 0; k < 4; k++) kick(t + k * b, 0.92);
           snare(t + b, 0.24);
           snare(t + b * 3, 0.24);
-          if (st.bar % 8 === 7)
-            for (let k = 0; k < 8; k++) snare(t + (2 + k * 0.25) * b, 0.08 + k * 0.03);
+          if (st.bar % 8 === 7) for (let k = 0; k < 8; k++) snare(t + (2 + k * 0.25) * b, 0.08 + k * 0.03);
           for (let x = 0; x < 4; x += 0.25) {
             const off = Math.abs((x % 1) - 0.5) < 0.01;
             hat(t + x * b, off ? 0.88 : 0.32, off);
@@ -831,15 +894,13 @@
             pluck(t + x * b, chord[0] + 13, b * 0.25, 0.28, n.layer.arp);
           });
         } else {
-          const step =
-            bossKey === "undertow" || bossKey === "house" ? 0.25 : i > 0.7 && !shop ? 0.25 : 0.5;
+          const step = bossKey === "undertow" || bossKey === "house" ? 0.25 : i > 0.7 && !shop ? 0.25 : 0.5;
           const octLift = bossKey === "house" && hype > 0.3 ? 24 : 12;
           for (let x = 0, k = 0; x < 4; x += step, k++)
             pluck(t + x * b, tones[shape(k, tones.length)] + octLift, step * b * 1.4, 0.5, n.layer.arp);
         }
         // Lead: section B answers in call-and-response (+1 degree on odd notes); House responds to hype.
-        const leadBar =
-          shop ? false : bossKey === "house" && hype > 0.2 ? true : st.bar % 2 === 1;
+        const leadBar = shop ? false : bossKey === "house" && hype > 0.2 ? true : st.bar % 2 === 1;
         if (leadBar) {
           const pat = LEAD_RHYTHMS[st.rhythm];
           pat.forEach(([at, len], k) => {

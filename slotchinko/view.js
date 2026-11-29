@@ -146,7 +146,10 @@
       if (inShop && target && tip.n === 7)
         window.setTimeout(() => target.scrollIntoView({ behavior: this.scrollMode(), block: "nearest" }), 160);
       const cf = $("coach-face");
-      if (!cf.firstChild) { cf.dataset.art = "host"; cf.innerHTML = window.SlotchinkoBossArt?.host || ""; }
+      if (!cf.firstChild) {
+        cf.dataset.art = "host";
+        cf.innerHTML = window.SlotchinkoBossArt?.host || "";
+      }
       $("coach-step").textContent = `${Coach.HOST} · ${tip.n ? `${tip.n} OF ${tip.of}` : "TIP"}`;
       $("coach-text").textContent = window.SlotchinkoCopy.words(tip.text);
     }
@@ -330,7 +333,10 @@
     }
     runEnded() {
       window.clearTimeout(this.endTimer);
-      this.endTimer = window.setTimeout(() => this.overlays.showEnd(this.game.state), this.prefs.reducedMotion() ? 150 : 800);
+      this.endTimer = window.setTimeout(
+        () => this.overlays.showEnd(this.game.state),
+        this.prefs.reducedMotion() ? 150 : 800
+      );
     }
     clearEndTimers() {
       window.clearTimeout(this.endTimer);

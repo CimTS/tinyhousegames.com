@@ -697,13 +697,19 @@
       $("path-boss-note").hidden = !(coach && boss);
       if (coach) {
         const pcf = $("path-coach-face");
-        if (!pcf.firstChild) { pcf.dataset.art = "host"; pcf.innerHTML = window.SlotchinkoBossArt?.host || ""; }
+        if (!pcf.firstChild) {
+          pcf.dataset.art = "host";
+          pcf.innerHTML = window.SlotchinkoBossArt?.host || "";
+        }
         $("path-coach-step").textContent = `${C.HOST} · ${C.PATH.n} OF ${C.PATH.of}`;
         $("path-coach-text").textContent = words(C.PATH.text);
         if (boss) $("path-boss-note").textContent = C.PATH.boss(boss.round, boss.round === next);
       } else if (rushTip) {
         const pcf = $("path-coach-face");
-        if (!pcf.firstChild) { pcf.dataset.art = "host"; pcf.innerHTML = window.SlotchinkoBossArt?.host || ""; }
+        if (!pcf.firstChild) {
+          pcf.dataset.art = "host";
+          pcf.innerHTML = window.SlotchinkoBossArt?.host || "";
+        }
         $("path-coach-step").textContent = C.HOST;
         $("path-coach-text").textContent = words(C.FIRSTS.rush);
       }

@@ -192,8 +192,8 @@
     if (n.intro) {
       const words = window.SlotchinkoCopy?.words || (x => x),
         face = window.SlotchinkoBossArt?.host || "";
-      el.innerHTML +=
-        `<span class="daub-lou"><span class="boss-art" data-art="host" aria-hidden="true">${face}</span>${words(n.intro)}</span>`;
+      const badge = `<span class="boss-art" data-art="host" aria-hidden="true">${face}</span>`;
+      el.innerHTML += `<span class="daub-lou">${badge}${words(n.intro)}</span>`;
     }
     box.append(el);
     if (big) view?.vibrate?.([40, 60, 120]);

@@ -35,7 +35,7 @@
 .end-trophies{display:flex;justify-content:center;gap:8px;margin:6px 0}
 @media(min-width:1000px) and (min-height:600px){
   /* The panel sits over the board, so the board gives up its height. */
-  body.boss-fight{--board-h:calc(100dvh/var(--ui) - 232px);--board-w:calc(var(--board-h)*340/270)}
+  body.boss-fight{--board-h:calc(100dvh/var(--ui) - 244px);--board-w:calc(var(--board-h)*340/270)}
   /* The loadout column is full on a big build: trophies shrink to one row of icons (names on hover and tap). */
   .trophy-slot{display:flex;align-items:center;gap:8px;margin-top:3px;padding-top:3px}
   .trophy-slot .consumable-heading{flex:none;gap:6px;margin:0}

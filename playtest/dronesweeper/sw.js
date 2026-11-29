@@ -1,6 +1,6 @@
 // Offline support. Bump CACHE_VERSION whenever any file in ASSETS changes so
 // returning players get the new build; old caches are deleted on activate.
-const CACHE_VERSION = "dronesweeper-playtest-3";
+const CACHE_VERSION = "dronesweeper-playtest-4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -43,7 +43,8 @@ const ASSETS = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/apple-touch-icon.png",
+  "./surface.webp"
 ];
 
 self.addEventListener("install", event => {

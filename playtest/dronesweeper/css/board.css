@@ -7,9 +7,10 @@
   width: min(100cqw, 100cqh); aspect-ratio: 1; padding: calc(var(--gap) * 2);
   border-radius: 14px; border: 1px solid var(--line);
   background:
-    linear-gradient(#0b141bdd, #0b141bdd),
-    repeating-linear-gradient(0deg, #3ef0d80a 0 1px, transparent 1px 22px),
-    repeating-linear-gradient(90deg, #3ef0d80a 0 1px, transparent 1px 22px),
+    linear-gradient(#0b141bcc, #0b141bd8),
+    repeating-linear-gradient(0deg, #3ef0d80c 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(90deg, #3ef0d80c 0 1px, transparent 1px 22px),
+    url("../surface.webp") center / cover,
     var(--bg-2);
   box-shadow: 0 0 0 1px #000, 0 30px 80px -30px #000, inset 0 0 60px #0007;
   user-select: none; -webkit-user-select: none; touch-action: manipulation;

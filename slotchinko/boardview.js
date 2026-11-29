@@ -24,11 +24,12 @@
   }
 
   class BoardView {
-    constructor(canvas, getPhysics, reducedMotion) {
+    constructor(canvas, getPhysics, reducedMotion, getGame = null) {
       this.canvas = canvas;
       this.ctx = canvas.getContext("2d");
       this.getPhysics = getPhysics;
       this.reducedMotion = reducedMotion;
+      this.getGame = getGame;
       this.floats = [];
       this.flashes = new Map();
       this.scale = 1;
@@ -103,7 +104,39 @@
       }
       for (const mover of ph.movers) this._circle(mover, COLORS.hazard, "#ffd1e6", 1);
       for (const ball of ph.balls.values()) this._circle(ball, ball.render.fillStyle, "#ffffff", 1);
+      this._aimPreview(ph);
       this._floats(now);
+    }
+
+    /* Subtle dotted launch preview while aiming, widening with launchSpread and tightening on Dead Aim. */
+    _aimPreview(ph) {
+      const g = this.getGame?.(),
+        s = g?.state;
+      if (!s || s.phase !== "slot") return;
+      const { ctx } = this,
+        x = 24 + (s.aim ?? 0.5) * (ph.width - 48),
+        y0 = 12,
+        len = 54,
+        fx = g._effects?.() || {},
+        spread = fx.steady ? 0 : Math.min(26, (fx.launchSpread || 0) * 140 + 4);
+      ctx.save();
+      if (spread > 0) {
+        ctx.beginPath();
+        ctx.moveTo(x, y0);
+        ctx.lineTo(x - spread, y0 + len);
+        ctx.lineTo(x + spread, y0 + len);
+        ctx.closePath();
+        ctx.fillStyle = "#45f3e218";
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.setLineDash([3, 4]);
+      ctx.moveTo(x, y0);
+      ctx.lineTo(x, y0 + len);
+      ctx.strokeStyle = fx.steady ? "#ffd166aa" : "#45f3e299";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
     }
 
     _circle(body, fill, stroke, width) {

@@ -13,7 +13,7 @@
     "rush-screen": "rush-no"
   };
   const PICKS = "[data-path],[data-event],[data-deck]",
-    NAV = "button,a[href]",
+    NAV = 'button,a[href],[role="button"][tabindex="0"]',
     STEP = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
   const digit = k => (k.length === 1 && k >= "1" && k <= "9" ? Number(k) - 1 : -1);
 
@@ -30,8 +30,8 @@
         e.preventDefault();
         return;
       }
-      if (id === "collection-screen") {
-        $("collection-body").scrollBy?.({ top: (k === "ArrowUp" ? -1 : k === "ArrowDown" ? 1 : 0) * 120 });
+      if (id === "collection-screen" && (k === "ArrowUp" || k === "ArrowDown")) {
+        $("collection-body").scrollBy?.({ top: (k === "ArrowUp" ? -1 : 1) * 120 });
         e.preventDefault();
         return;
       }
@@ -74,6 +74,7 @@
       else if (digit(k) < 5) game.toggleHold(digit(k));
     } else if (k === "d" || k === "D") game.spin();
     else if (k === "t" || k === "T") game.tilt();
+    else if (k === "f" || k === "F") $("speed-button")?.click();
     else if ((k === "r" || k === "R") && shop) $("reroll-shop")?.click();
     else if ((k === "Enter" || k === " ") && !e.target.closest?.("button,a")) {
       $("drop-button").click();

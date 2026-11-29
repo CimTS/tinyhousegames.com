@@ -64,7 +64,8 @@
       board = new window.BoardView(
         canvas,
         () => game.physics,
-        () => prefs.reducedMotion()
+        () => prefs.reducedMotion(),
+        () => game
       );
     view.attach(game, board);
     game.render();
@@ -154,16 +155,41 @@
     const newRun = (opts = {}) => {
       view.clearEndTimers();
       overlays.endShown = false;
+      game.aimFlow?.cancel?.();
       save.clear();
-      game.newRun(nextSeed(), {
+      game.newRun(opts.seed ?? nextSeed(), {
         ng: opts.ng ?? 0,
         deckId: opts.deckId ?? "house",
-        locked: prefs.locked()
+        locked: prefs.locked(),
+        daily: opts.daily ?? null
       });
       if (prefs.coachOn()) game.dealTutorialHand();
       overlays.hide();
       startPath();
     };
+    let turbo = false;
+    $("speed-button")?.addEventListener("click", () => {
+      turbo = !turbo;
+      const b = $("speed-button");
+      b.textContent = turbo ? "2×" : "1×";
+      b.setAttribute("aria-pressed", String(turbo));
+      b.classList.toggle("is-on", turbo);
+    });
+    $("daily-button")?.addEventListener("click", () => {
+      const d = window.SlotchinkoRNG.dailySeed();
+      newRun({ ng: 0, deckId: "house", seed: d.seed, daily: d.date });
+    });
+    $("share-button")?.addEventListener("click", () => {
+      const text = overlays.formatReceipt(game.state, game.summary(), game);
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => view.toast("RESULT COPIED"))
+          .catch(() => view.toast("COPY UNAVAILABLE"));
+      } else {
+        view.toast("COPY UNAVAILABLE");
+      }
+    });
     // NEW RUN: straight in until decks unlock, then the deck select.
     const hasChoice = () =>
       prefs.ngTop() > 0 || window.SlotchinkoData.DECKS.some(k => k.id !== "house" && prefs.deckOpen(k.id));
@@ -217,6 +243,7 @@
       if (overlays.live) return overlays.hide();
       const d = save.read();
       if (d) {
+        game.aimFlow?.cancel?.();
         save.restore(game, d);
         // A run saved by an older build does not know about unlocks added since; keep those locked.
         game.state.locked = [...new Set([...(game.state.locked || []), ...prefs.locked()])];
@@ -331,7 +358,8 @@
           glitch = 0;
           if (game.glitchTick()) game.render();
         }
-        bank += Math.min(now - last, MAX_FRAME_MS);
+        const mult = turbo && game.state.phase === "drop" ? 2 : 1;
+        bank += Math.min(now - last, MAX_FRAME_MS) * mult;
         while (bank >= STEP_MS) {
           game.step();
           bank -= STEP_MS;

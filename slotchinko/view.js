@@ -61,6 +61,7 @@
       $("hand-detail").textContent = s.handDetail;
       $("balls-preview").textContent = `${SUIT_GLYPHS[s.primarySuit]} ${plural(s.balls)}`;
       $("balls-left").textContent = `BALLS: ${s.ballsLeft + s.activeBalls}`;
+      if ($("drop-breakdown")) $("drop-breakdown").textContent = game.dropBreakdown?.() || "";
       $("round-earned").textContent = `THIS DROP: ${s.roundScore.toLocaleString("en-US")}`;
       const hn = s.handsMax || BALANCE.HANDS_PER_BLIND;
       $("tilt-button").hidden = !(s.phase === "drop" && s.tiltReady);

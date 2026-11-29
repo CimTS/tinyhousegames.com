@@ -99,7 +99,7 @@
     </section>
 
     <section id="plinko-section" class="panel board-panel">
-      <div class="section-heading"><span>02 / THE DROP<b id="board-layout" class="board-layout" hidden></b></span><span class="micro">DRAG TO AIM · PRESS DROP</span></div>
+      <div class="section-heading"><span>02 / THE DROP<b id="board-layout" class="board-layout" hidden></b></span><span class="board-head-right"><button id="speed-button" class="speed-button" type="button" aria-pressed="false" aria-label="Toggle 2x drop speed">1×</button><span class="micro">DRAG TO AIM · PRESS DROP</span></span></div>
       <div id="boss-panel" class="boss-panel" hidden></div>
       <div id="plinko-canvas">
         <canvas id="game-canvas"></canvas>
@@ -119,7 +119,7 @@
           <span class="feat-where">Now in the shop</span>
         </div>
       </div>
-      <div class="board-footer"><span id="balls-left">BALLS: 0</span><span id="round-earned">THIS DROP: 0</span></div>
+      <div class="board-footer"><span id="balls-left">BALLS: 0</span><span id="drop-breakdown" class="drop-breakdown"></span><span id="round-earned">THIS DROP: 0</span></div>
     </section>
 
     <section id="shop-ui" class="panel shop-panel">
@@ -135,7 +135,7 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="payout-layer" class="payout-stack payout-stack-hud" aria-live="polite"></div>
-  <div id="title-screen" class="overlay" role="dialog" aria-labelledby="title-name" hidden>
+  <div id="title-screen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="title-name" hidden>
     <div class="overlay-card">
       <div class="title-logo" id="title-name"><span class="brand-mark">✦</span>SLOT<span class="accent">CHINKO</span></div>
       <p class="overlay-lead">Draw a poker hand. Drop it through the pegs. Beat 16 blinds.</p>
@@ -143,6 +143,7 @@
       <p class="overlay-best" id="title-best"></p>
       <button id="continue-button" class="btn btn-primary overlay-button continue-button" type="button" hidden><span>CONTINUE</span><small id="continue-detail"></small></button>
       <button id="play-button" class="btn btn-primary overlay-button" type="button" data-focus>NEW RUN</button>
+      <button id="daily-button" class="btn btn-secondary overlay-button daily-button" type="button"><span>DAILY TABLE</span><small id="daily-date"></small></button>
       <button id="title-tutorial" class="btn btn-secondary overlay-button title-tutorial" type="button"><span>TUTORIAL</span><small>Lou the Dealer walks you through a fresh first round</small></button>
       <button id="title-collection" class="btn btn-secondary overlay-button" type="button">COLLECTION</button>
       <button id="title-howto" class="btn btn-secondary overlay-button" type="button">HOW TO PLAY</button>
@@ -153,7 +154,7 @@
     </div>
   </div>
 
-  <div id="howto-screen" class="overlay" role="dialog" aria-labelledby="howto-title" hidden>
+  <div id="howto-screen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="howto-title" hidden>
     <div class="overlay-card howto-card">
       <h2 id="howto-title">HOW TO PLAY</h2>
       <ol class="howto-steps">
@@ -180,7 +181,7 @@
       </details>
       <details class="howto-more howto-keys">
         <summary>KEYBOARD</summary>
-        <p>1 to 5 hold · D draw · Space or Enter aim, then drop · arrows aim · T tilt · shop 1 to 9 buy, R reroll · Esc pause or back.</p>
+        <p>1 to 5 hold · D draw · Space or Enter aim, then drop · arrows aim · T tilt · F 2× speed · shop 1 to 9 buy, R reroll · Esc pause or back.</p>
       </details>
       <p class="howto-privacy">Your progress and settings are saved only on this device. The game sends one anonymous visit count the first time you play, nothing else.</p>
       <label class="toggle-row"><input id="motion-toggle" type="checkbox"><span>Reduce motion and vibration</span></label>
@@ -188,7 +189,7 @@
     </div>
   </div>
 
-  <div id="settings-screen" class="overlay" role="dialog" aria-labelledby="settings-title" hidden>
+  <div id="settings-screen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
     <div class="overlay-card settings-card">
       <h2 id="settings-title">SOUND</h2>
       <p class="overlay-lead">Saved on this device.</p>
@@ -220,7 +221,7 @@
     </div>
   </div>
 
-  <div id="deck-screen" class="overlay" role="dialog" aria-labelledby="deck-title" hidden>
+  <div id="deck-screen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="deck-title" hidden>
     <div class="overlay-card deck-card-wrap">
       <div class="sheet-head"><h2 id="deck-title">CHOOSE YOUR DECK</h2><small id="deck-count"></small></div>
       <div id="deck-list" class="deck-list"></div>
@@ -235,7 +236,7 @@
     </div>
   </div>
 
-  <div id="collection-screen" class="overlay" role="dialog" aria-labelledby="collection-title" hidden>
+  <div id="collection-screen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="collection-title" hidden>
     <div class="overlay-card collection-card">
       <div class="sheet-head is-stacked"><h2 id="collection-title">COLLECTION</h2><small id="collection-count"></small></div>
       <div class="col-tabs"><button id="col-tab-items" class="col-tab" type="button" aria-pressed="true">ITEMS</button><button id="col-tab-bingo" class="col-tab" type="button" aria-pressed="false">BINGO</button></div>
@@ -244,7 +245,7 @@
     </div>
   </div>
 
-  <div id="loadout-screen" class="overlay" role="dialog" aria-labelledby="loadout-title" hidden>
+  <div id="loadout-screen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="loadout-title" hidden>
     <div class="overlay-card collection-card loadout-card">
       <div class="sheet-head"><h2 id="loadout-title">LOADOUT</h2><small id="loadout-sheet-count"></small></div>
       <div id="loadout-body" class="collection-body"></div>
@@ -252,7 +253,7 @@
     </div>
   </div>
 
-  <div id="path-screen" class="overlay" role="dialog" aria-labelledby="path-title" hidden>
+  <div id="path-screen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="path-title" hidden>
     <div class="overlay-card path-card">
       <span class="market-kicker">THE ROAD AHEAD</span>
       <h2 id="path-title">CHOOSE YOUR PATH</h2>
@@ -268,7 +269,7 @@
     </div>
   </div>
 
-  <div id="event-screen" class="overlay" role="dialog" aria-labelledby="event-title" hidden>
+  <div id="event-screen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="event-title" hidden>
     <div class="overlay-card event-card">
       <div class="event-top"><span class="market-kicker">EVENT</span><span class="event-coins" id="event-coins"></span></div>
       <span class="event-icon" id="event-icon" aria-hidden="true"></span>
@@ -278,7 +279,7 @@
     </div>
   </div>
 
-  <div id="rush-screen" class="overlay" role="dialog" aria-labelledby="rush-title" hidden>
+  <div id="rush-screen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="rush-title" hidden>
     <div class="overlay-card event-card rush-card">
       <div class="event-top"><span class="market-kicker" id="rush-kicker">RUSH THE BOSS</span></div>
       <span id="rush-face" class="boss-art rush-face" aria-hidden="true"></span>
@@ -290,7 +291,7 @@
     </div>
   </div>
 
-  <div id="pause-screen" class="overlay" role="dialog" aria-labelledby="pause-title" hidden>
+  <div id="pause-screen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
     <div class="overlay-card">
       <h2 id="pause-title">PAUSED</h2>
       <p class="overlay-lead">The game is on hold.</p>
@@ -298,7 +299,7 @@
     </div>
   </div>
 
-  <div id="end-screen" class="overlay" role="dialog" aria-labelledby="end-title" hidden>
+  <div id="end-screen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
     <div class="overlay-card">
       <h2 id="end-title">RUN OVER</h2>
       <p class="overlay-lead" id="end-message"></p>
@@ -323,6 +324,7 @@
         <p id="end-unlock-desc" class="end-unlock-desc" aria-live="polite" hidden></p>
       </div>
       <button id="ng-button" class="btn btn-primary overlay-button ng-button" type="button" hidden>ASCEND TO <span id="ng-button-level">1</span> →</button>
+      <button id="share-button" class="btn btn-secondary overlay-button" type="button">COPY RESULT</button>
       <button id="restart-button" class="btn btn-primary overlay-button" type="button" data-focus>NEW RUN</button>
       <button id="deck-button" class="btn btn-secondary overlay-button" type="button" hidden>CHOOSE DECK</button>
       <a class="kofi-link" href="https://ko-fi.com/nathonlo" target="_blank" rel="noopener">☕ Buy us a coffee on Ko-fi</a>

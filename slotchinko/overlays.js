@@ -281,6 +281,7 @@
       this.returnTo = null;
     }
     show(id) {
+      if (!this.open) this._opener = document.activeElement;
       if (this.open) $(this.open).hidden = true;
       this.open = id;
       const el = $(id);
@@ -300,7 +301,10 @@
       // A finished run always ends on its summary: closing How to Play or any sheet opened over it brings it back
       // (as it was; the run is recorded once), so the game is never left with nothing to press.
       const s = window.slotchinko?.state;
+      const prev = this._opener;
+      this._opener = null;
       if (this.endShown && s && (s.victory || (s.phase === "roundEnd" && !s.won))) this.show("end-screen");
+      else prev?.focus?.({ preventScroll: true });
     }
     get pausing() {
       return !!this.open;
@@ -320,6 +324,8 @@
       // The title being worn (a bingo prize) sits over the record.
       $("title-worn").textContent = title ? `“${title.toUpperCase()}”` : "";
       $("title-worn").hidden = !title;
+      const daily = window.SlotchinkoRNG?.dailySeed?.();
+      if ($("daily-date") && daily) $("daily-date").textContent = `${daily.date} · SAME SEED FOR EVERYONE`;
       const saved = this.live ? { state: window.slotchinko.state } : window.SlotchinkoSave?.read(),
         c = $("continue-button");
       if (c) {
@@ -843,9 +849,9 @@
       $("end-ng").hidden = false;
       const build = game.build(),
         played = build ? ` · ${build.name.toUpperCase()}${build.tier ? ` (${build.tier})` : ""}` : "";
-      const worn = this.prefs.title();
-      $("end-ng").textContent =
-        `${worn ? `“${worn.toUpperCase()}” · ` : ""}${deck.name.toUpperCase()}${s.ng ? ` · ASCENSION ${s.ng}` : ""}${played}`;
+      const worn = this.prefs.title(),
+        prefix = `${worn ? `“${worn.toUpperCase()}” · ` : ""}${s.daily ? `DAILY ${s.daily} · ` : ""}`;
+      $("end-ng").textContent = `${prefix}${deck.name.toUpperCase()}${s.ng ? ` · ASCENSION ${s.ng}` : ""}${played}`;
       this.unlockInfo = this._unlockInfo(rec, d);
       const chip = (u, i) => {
         const face = `<span>${u.icon}</span>${u.name}`;
@@ -877,6 +883,32 @@
       $("end-seed").textContent = `SEED ${game.rng.seed}`;
       window.SlotchinkoBossView.endScreen(s, game);
       this.show("end-screen");
+    }
+    formatReceipt(s, sum, game) {
+      const D = window.SlotchinkoData,
+        deck = D.DECKS.find(k => k.id === (s.deckId || "house")),
+        cleared = s.victory ? s.round : s.round - 1,
+        build = game?.build?.(),
+        head = s.daily
+          ? `✦ SLOTCHINKO · DAILY ${s.daily}`
+          : `✦ SLOTCHINKO · ${deck.name.toUpperCase()}${s.ng ? ` · ASC ${s.ng}` : ""}`,
+        status = s.victory
+          ? `🏆 VICTORY · ${cleared}/${D.BALANCE.FINAL_BLIND} Blinds`
+          : `🎰 RUN OVER · Blind ${s.round}/${D.BALANCE.FINAL_BLIND}`,
+        chip = sum.topChip ? `${sum.topChip.name}${sum.topChip.times ? ` ×${sum.topChip.times}` : ""}` : "—",
+        tail = [
+          build ? `Build: ${build.name.toUpperCase()}${build.tier ? ` (${build.tier})` : ""}` : "",
+          "tinyhousegames.com/slotchinko"
+        ]
+          .filter(Boolean)
+          .join(" · ");
+      return [
+        head,
+        status,
+        `Score: ${num(s.total)} · Best Drop: ${num(sum.bestDrop)}`,
+        `Best Hand: ${sum.bestHand} · Top Chip: ${chip}`,
+        tail
+      ].join("\n");
     }
   }
   window.SlotchinkoPrefs = Prefs;

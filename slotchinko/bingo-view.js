@@ -73,11 +73,13 @@
       line = black ? { name: "BLACKOUT" } : B.LINES[pick.line],
       paid = black ? card.blackout : card.lines[pick.line],
       prize = black ? def.blackout : def.prizes[pick.line],
-      secret = black ? "Daub all 25 squares to find out what it pays." : "Finish this line to find out what it pays.",
+      hiddenHint = black
+        ? "Daub all 25 squares to find out what it pays."
+        : "Finish this line to find out what it pays.",
       detail = q
         ? `<b>${q.name.toUpperCase()}${got ? " · DAUBED" : ""}</b>${q.desc}${tally}`
         : line
-          ? `<b>${line.name}${paid ? " · PAID" : ""}</b>${paid ? `Paid ${prizeText(prize)}` : secret}`
+          ? `<b>${line.name}${paid ? " · PAID" : ""}</b>${paid ? `Paid ${prizeText(prize)}` : hiddenHint}`
           : `<b>HOW IT WORKS</b>${HOW}`,
       done = card.lines.filter(Boolean).length,
       note = `${card.count}/25 DAUBED · ${done} LINE${done === 1 ? "" : "S"}`,

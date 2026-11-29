@@ -175,9 +175,14 @@
     sellChip(id) {
       const s = this.state;
       if (!this.canSell()) return;
-      let index = -1;
+      let index = -1,
+        best = 0;
       s.chips.forEach((c, i) => {
-        if (c.id === id && this.sellValue(c) > 0) index = i;
+        const v = c.id === id ? this.sellValue(c) : 0;
+        if (v > 0 && v >= best) {
+          best = v;
+          index = i;
+        }
       });
       if (index < 0) return;
       const [chip] = s.chips.splice(index, 1),
@@ -352,6 +357,7 @@
         this._featShop();
         this.toast("BLIND SKIPPED · SHOP OPEN");
       } else if (item.action === "redeal") {
+        this.aimFlow?.cancel?.();
         s.deck = this._buildDeck();
         s.discardPile = [];
         s.cards = Array.from({ length: 5 }, () => this._drawCard());

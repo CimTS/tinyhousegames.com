@@ -520,3 +520,8 @@ body[data-felt="sharkskin"] #plinko-canvas{border-color:#4b6b7a;background:url(f
 body[data-felt="neon-tide"] #plinko-canvas{border-color:#b04fd0;background:url(felts/neon-tide.webp) center/cover,repeating-linear-gradient(0deg,#45f3e20a 0 1px,transparent 1px 9px),radial-gradient(ellipse at 50% 100%,#3a1466,#0c0a24 68%);box-shadow:inset 0 0 40px #000a,0 0 18px #b04fd033}
 body[data-felt="chrome"] #plinko-canvas{border-color:#c2ccdc;background:url(felts/chrome.webp) center/cover,linear-gradient(115deg,transparent 30%,#ffffff12 42%,transparent 54%),radial-gradient(ellipse at 50% 8%,#56627a,#12161f 72%);box-shadow:inset 0 0 40px #000a}
 body[data-felt="gold"] #plinko-canvas{border-color:#8a6a24;background:url(felts/gold.webp) center/cover,radial-gradient(ellipse at 50% 8%,#5a4313,#1a1206 70%);box-shadow:inset 0 0 40px #000a,0 0 22px #ffd16622}
+.board-head-right{display:inline-flex;align-items:center;gap:8px}
+.speed-button{padding:2px 7px;border:1px solid #3a4965;border-radius:999px;background:#172033;color:#c9d6ee;font:700 10px 'DM Mono',monospace;letter-spacing:.6px;cursor:pointer;touch-action:manipulation}
+.speed-button.is-on{border-color:var(--cyan);background:#123b44;color:var(--cyan);box-shadow:0 0 8px #45f3e244}
+.drop-breakdown{font:700 9.5px 'DM Mono',monospace;letter-spacing:.4px;color:var(--muted);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.daily-button{display:grid;gap:2px}.daily-button small{font:700 10px 'DM Mono',monospace;letter-spacing:.8px;color:var(--muted)}

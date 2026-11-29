@@ -206,18 +206,22 @@
   }
   function unlock() {
     if (!init()) return;
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state === "suspended") ctx.resume?.().catch?.(() => {});
     if (music && !music.state.running && !document.hidden) music.start();
   }
   ["pointerdown", "touchend", "keydown", "click"].forEach(e =>
     window.addEventListener(e, unlock, { capture: true, passive: true })
   );
-  if (document.readyState === "complete") unlock();
-  else window.addEventListener("load", unlock);
+  const onLoad = () => {
+    if (typeof navigator !== "undefined" && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    unlock();
+  };
+  if (document.readyState === "complete") onLoad();
+  else window.addEventListener("load", onLoad);
   document.addEventListener("visibilitychange", () => {
     if (!ctx) return;
-    if (document.hidden) ctx.suspend();
-    else if (!muted) ctx.resume();
+    if (document.hidden) ctx.suspend?.().catch?.(() => {});
+    else if (!muted) ctx.resume?.().catch?.(() => {});
   });
   function setMuted(m) {
     muted = m;

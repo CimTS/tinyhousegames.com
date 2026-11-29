@@ -59,5 +59,9 @@
     const raw = new URLSearchParams(window.location?.search || "").get("seed");
     return raw === null || raw === "" ? null : raw;
   };
-  window.SlotchinkoRNG = { SeededRandom, urlSeed, freshSeed, hash };
+  const dailySeed = (now = new Date()) => {
+    const date = now.toISOString().slice(0, 10);
+    return { date, seed: hash(`slotchinko-daily-${date}`) || 1 };
+  };
+  window.SlotchinkoRNG = { SeededRandom, urlSeed, freshSeed, dailySeed, hash };
 })();

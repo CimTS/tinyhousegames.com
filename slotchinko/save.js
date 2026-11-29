@@ -77,6 +77,7 @@
     if (game._boardRules) game._boardRules();
     game.physics.setRound(d.state.round);
     game._bossRestore?.();
+    if (d.state.phase === "slot") game.evaluateHand();
     game.render();
     return game;
   }

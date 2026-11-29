@@ -73,12 +73,14 @@
       {
         ng = this.state?.ng || 0,
         deckId = this.state?.deckId || "house",
-        locked = this.state?.locked || defaultLocked()
+        locked = this.state?.locked || defaultLocked(),
+        daily = null
       } = {}
     ) {
       this.rng.reset(seed);
       this.timers = [];
       this.state = {
+        daily,
         phase: "slot",
         round: 1,
         score: 0,
@@ -169,6 +171,18 @@
       this.render();
     }
 
+    /* Compact multiplier breakdown for the current hand/drop ("HAND ×2.5 · CHIPS ×1.35 · ♥ SPLIT"). */
+    dropBreakdown() {
+      const s = this.state,
+        fx = this._effects(),
+        parts = [`HAND ×${Number((s.power || 1).toFixed(2))}`],
+        suitNote = { heart: "♥ SPLIT", spade: "♠ HEAVY", diamond: "♦ +40%", club: "♣ STICKY" };
+      if (s.primarySuit && suitNote[s.primarySuit]) parts.push(suitNote[s.primarySuit]);
+      const mult = fx.scoreMult || 1;
+      if (mult > 1.005) parts.push(`CHIPS ×${Number(mult.toFixed(2))}`);
+      if (fx.steady) parts.push("DEAD AIM");
+      return parts.join(" · ");
+    }
     /* One fixed 60 Hz tick. All gameplay timing counts ticks, so seeds replay exactly. */
     step() {
       if (this.state.phase !== "drop") return;
@@ -807,21 +821,32 @@
         ball = result.ball;
       let gained = this._bossBall(result, fx);
       const d = s.dropFx || {};
-      // Last Call: the last ball of the hand (nothing left to launch, nothing else in play) scores more.
-      if (fx.lastBall && gained > 0 && s.phase === "drop" && s.ballsLeft <= 0 && s.activeBalls <= 1) {
-        const more = Math.round(gained * fx.lastBall);
-        gained += more;
-        this.payout({ id: "last-call", icon: "⌛", name: "LAST CALL", amount: more, unit: "PTS", kind: "points" });
-      }
       // Life Ring: the first ball lost to a ×0.5 pocket or a drain goes back in the launcher.
       const low = result.drained || (this.physics.bucketValues?.[result.index] ?? 1) <= 0.5,
         rings = this._boost(s.activeBoosts, "lifering");
+      let saved = false;
       if (low && rings > (d.rings || 0) && s.phase === "drop") {
+        saved = true;
         d.rings = (d.rings || 0) + 1;
         const idle = s.ballsLeft <= 0;
         s.ballsLeft++;
         this.payout({ id: "life-ring", icon: "◯", name: "LIFE RING", amount: 1, unit: "BALL", kind: "ball" });
         if (idle) this.after(BALL_GAP_STEPS, () => this._dropNext());
+      }
+      // Second Wind: the first ball lost to a drain goes back in the launcher (unless already saved).
+      if (!saved && result.drained && fx.secondWind && (d.winds || 0) < fx.secondWind && s.phase === "drop") {
+        saved = true;
+        d.winds = (d.winds || 0) + 1;
+        const idle = s.ballsLeft <= 0;
+        s.ballsLeft++;
+        this.payout({ id: "second-wind", icon: "↟", name: "SECOND WIND", amount: 1, unit: "BALL", kind: "ball" });
+        if (idle) this.after(BALL_GAP_STEPS, () => this._dropNext());
+      }
+      // Last Call: the last ball of the hand (nothing left to launch, nothing else in play) scores more.
+      if (!saved && fx.lastBall && gained > 0 && s.phase === "drop" && s.ballsLeft <= 0 && s.activeBalls <= 1) {
+        const more = Math.round(gained * fx.lastBall);
+        gained += more;
+        this.payout({ id: "last-call", icon: "⌛", name: "LAST CALL", amount: more, unit: "PTS", kind: "points" });
       }
       if (d.double) {
         d.doubled = (d.doubled || 0) + gained;
@@ -831,14 +856,6 @@
         this.physics.mystery.shown = true;
         const mv = this.physics.mystery.value;
         this.toast(`MYSTERY POCKET · ×${mv}`);
-      }
-      // Second Wind: the first ball lost to a drain goes back in the launcher.
-      if (result.drained && fx.secondWind && (d.winds || 0) < fx.secondWind && s.phase === "drop") {
-        d.winds = (d.winds || 0) + 1;
-        const idle = s.ballsLeft <= 0;
-        s.ballsLeft++;
-        this.payout({ id: "second-wind", icon: "↟", name: "SECOND WIND", amount: 1, unit: "BALL", kind: "ball" });
-        if (idle) this.after(BALL_GAP_STEPS, () => this._dropNext());
       }
       s.roundScore += gained;
       s.score += gained;

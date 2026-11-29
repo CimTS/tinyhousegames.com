@@ -204,9 +204,11 @@
       music = window.SlotchinkoMusic(ctx, mus, null, { out: sting, on: () => !muted && volume.sfx > 0 });
     return ctx;
   }
+  let lastGame = null;
   function unlock() {
     if (!init()) return;
     if (ctx.state === "suspended") ctx.resume?.().catch?.(() => {});
+    if (lastGame && music && !music.state.running) setMood(lastGame);
     if (music && !music.state.running && !document.hidden) music.start();
   }
   ["pointerdown", "touchend", "keydown", "click"].forEach(e =>
@@ -676,6 +678,7 @@
     return sets ? sets.reduce((m, s) => Math.max(m, s.step || 0), 0) : 0;
   };
   const syncRunState = g => {
+    if (g && g.state) lastGame = g;
     if (!music || !music.setRunState || !g || !g.state) return;
     const s = g.state,
       boss = s.boss && typeof s.boss === "object" ? s.boss.id || null : s.boss || null,

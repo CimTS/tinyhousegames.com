@@ -696,12 +696,14 @@
       $("path-list").classList.toggle("coach-pick", coach);
       $("path-boss-note").hidden = !(coach && boss);
       if (coach) {
-        if (!$("path-coach-face").firstChild) $("path-coach-face").innerHTML = window.SlotchinkoBossArt?.host || "";
+        const pcf = $("path-coach-face");
+        if (!pcf.firstChild) { pcf.dataset.art = "host"; pcf.innerHTML = window.SlotchinkoBossArt?.host || ""; }
         $("path-coach-step").textContent = `${C.HOST} · ${C.PATH.n} OF ${C.PATH.of}`;
         $("path-coach-text").textContent = words(C.PATH.text);
         if (boss) $("path-boss-note").textContent = C.PATH.boss(boss.round, boss.round === next);
       } else if (rushTip) {
-        if (!$("path-coach-face").firstChild) $("path-coach-face").innerHTML = window.SlotchinkoBossArt?.host || "";
+        const pcf = $("path-coach-face");
+        if (!pcf.firstChild) { pcf.dataset.art = "host"; pcf.innerHTML = window.SlotchinkoBossArt?.host || ""; }
         $("path-coach-step").textContent = C.HOST;
         $("path-coach-text").textContent = words(C.FIRSTS.rush);
       }
@@ -772,7 +774,9 @@
       $("rush-kicker").textContent = kicker;
       // what the card's button does instead of going back to the game (ui.js)
       this.cardThen = then;
-      $("rush-face").innerHTML = (window.SlotchinkoBossArt || {})[face] || "";
+      const rf = $("rush-face");
+      rf.dataset.art = face || "";
+      rf.innerHTML = (window.SlotchinkoBossArt || {})[face] || "";
       $("rush-title").textContent = title;
       $("rush-text").textContent = text;
       $("rush-list").innerHTML = lines.map(t => `<li>${t}</li>`).join("");

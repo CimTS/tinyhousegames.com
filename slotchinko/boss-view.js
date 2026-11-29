@@ -4,7 +4,7 @@
   "use strict";
   const D = window.SlotchinkoData,
     $ = id => document.getElementById(id);
-  const art = id => `<span class="boss-art" aria-hidden="true">${window.SlotchinkoBossArt[id]}</span>`;
+  const art = id => `<span class="boss-art" data-art="${id}" aria-hidden="true">${window.SlotchinkoBossArt[id]}</span>`;
   const P = window.GameView.prototype,
     render = P.render;
 

@@ -4,8 +4,8 @@
    CACHE_VERSION is a hash of the precached files (tools/slotchinko-sw-version.mjs); a new version
    installs a fresh cache and deletes the old one, so updates arrive on the next visit.
    The code in this file is not part of that hash, so a change here refills the same cache in place. */
-self.CACHE_VERSION = "a52e3a3102c7";
-self.PRECACHE = ["./","aimflow.js","bingo-data.js","bingo-view.js","board.js","boardview.js","boss-art.js","boss-rules.js","boss-view.js","bosses-data.js","bosses.css","coach.js","coin.js","data.js","desktop-copy.js","desktop.css","favicon.svg","feats.js","fonts/barlow-condensed-latin-500-normal.woff2","fonts/barlow-condensed-latin-700-normal.woff2","fonts/barlow-condensed-latin-800-normal.woff2","fonts/barlow-condensed-latin-900-normal.woff2","fonts/dm-mono-latin-400-normal.woff2","fonts/dm-mono-latin-500-normal.woff2","fonts/fonts.css","game.js","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","icons.js","index.html","keys.js","lanes.js","manifest.webmanifest","music.js","overlays.js","path.js","payouts.js","phone.css","physics.js","poker.js","polish.css","rng.js","save.js","scoring.js","shop.js","site-bar.css","sound-hooks.js","sound.js","status.js","style.css","tablet.css","tutorial.css","ui.js","vendor/matter.min.js","vendor/zzfx/zzfx-build.js","vice-voices.js","view-shop.js","view.js","visit.js","version.js"];
+self.CACHE_VERSION = "1c6372469978";
+self.PRECACHE = ["./","aimflow.js","bingo-data.js","bingo-view.js","board.js","boardview.js","boss-art.js","boss-rules.js","boss-view.js","bosses-data.js","bosses.css","coach.js","coin.js","data.js","desktop-copy.js","desktop.css","favicon.svg","feats.js","fonts/barlow-condensed-latin-500-normal.woff2","fonts/barlow-condensed-latin-700-normal.woff2","fonts/barlow-condensed-latin-800-normal.woff2","fonts/barlow-condensed-latin-900-normal.woff2","fonts/dm-mono-latin-400-normal.woff2","fonts/dm-mono-latin-500-normal.woff2","fonts/fonts.css","game.js","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","icons.js","index.html","keys.js","lanes.js","manifest.webmanifest","music.js","overlays.js","path.js","payouts.js","phone.css","physics.js","poker.js","polish.css","portraits/host.webp","portraits/house.webp","portraits/mirror.webp","portraits/sonny.webp","portraits/undertow.webp","rng.js","save.js","scoring.js","shop.js","site-bar.css","sound-hooks.js","sound.js","status.js","style.css","tablet.css","tutorial.css","ui.js","vendor/matter.min.js","vendor/zzfx/zzfx-build.js","vice-voices.js","view-shop.js","view.js","visit.js","version.js"];
 const CACHE = "slotchinko-" + self.CACHE_VERSION;
 
 /* Fill the cache straight from the network, never from the browser's own HTTP cache: that can still hold the last
@@ -35,7 +35,7 @@ self.addEventListener("fetch", (event) => {
   const req = event.request, url = new URL(req.url);
   // not ours: leave it alone
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
-  const felt = url.pathname.includes("/felts/") && url.pathname.endsWith(".webp");
+  const felt = (url.pathname.includes("/felts/") || url.pathname.includes("/portraits/")) && url.pathname.endsWith(".webp");
   event.respondWith(
     caches.open(CACHE).then((c) =>
       c.match(req, { ignoreSearch: true }).then((hit) =>

@@ -145,7 +145,8 @@
       if (bar) document.body.style.setProperty("--bar-h", `${Math.round(bar.getBoundingClientRect().height)}px`);
       if (inShop && target && tip.n === 7)
         window.setTimeout(() => target.scrollIntoView({ behavior: this.scrollMode(), block: "nearest" }), 160);
-      if (!$("coach-face").firstChild) $("coach-face").innerHTML = window.SlotchinkoBossArt?.host || "";
+      const cf = $("coach-face");
+      if (!cf.firstChild) { cf.dataset.art = "host"; cf.innerHTML = window.SlotchinkoBossArt?.host || ""; }
       $("coach-step").textContent = `${Coach.HOST} · ${tip.n ? `${tip.n} OF ${tip.of}` : "TIP"}`;
       $("coach-text").textContent = window.SlotchinkoCopy.words(tip.text);
     }

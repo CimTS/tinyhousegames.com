@@ -41,46 +41,80 @@ function build(ctx, out) {
 }
 
 function create(ctx, out, shared, fx) {
-  const n = build(ctx, out);
+  // Pre-render (default; ?music=live opts out): each bar plus its tails is rendered ahead in an
+  // OfflineAudioContext with the same state, then played as one buffer (~1-3 sources on a phone).
+  // Chunks go through a live low-pass so danger changes are heard at once, not 3 bars later.
+  const PR = !shared && typeof location !== "undefined" && !/[?&]music=live(&|$)/.test(location.search) && typeof OfflineAudioContext !== "undefined";
+  const live = PR ? ctx.createBiquadFilter() : null;
+  if (live) { live.type = "lowpass"; live.frequency.value = 18000; live.Q.value = 0.4; live.connect(out); }
+  const makeNoise = () => {
+    const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = nb.getChannelData(0);
+    let seed = 7; for (let i = 0; i < nd.length; i++) { seed = (seed * 16807) % 2147483647; nd[i] = seed / 1073741823.5 - 1; }
+    return nb;
+  };
+  const n = PR ? { bus: live, tone: live, layer: {}, noise: makeNoise() } : build(ctx, out);
   const st = shared || { intensity: 0.1, target: 0.1, bar: 0, mode: "title", mood: "play", seed: 1, nextBar: 0, timer: null, running: false, voices: [], fq: 1400 };
-  if (shared && st.lv) { for (const k in st.lv) n.layer[k].gain.value = st.lv[k]; n.tone.frequency.value = st.fq; }
+  if (shared && st.lv) { for (const k in st.lv) if (n.layer[k]) n.layer[k].gain.value = st.lv[k]; n.tone.frequency.value = st.fq; }
   const rnd = () => { st.seed = (st.seed * 48271) % 2147483647; return st.seed / 2147483647; };
   const mark = name => st.voices.push(name);
   const v = makeVoices(ctx, n, rnd, mark);
   const beat = () => 60 / BPM;
   const FX = fx ? fx.out : n.bus, fxOn = () => !fx || fx.on();
 
-  // Pre-render (default; ?music=live opts out): each bar plus its tails is rendered ahead in an
-  // OfflineAudioContext with the same state, then played as one buffer (~1-3 sources on a phone).
-  // Chunks go through a live low-pass so danger changes are heard at once, not 3 bars later.
-  const PR = !shared && typeof location !== "undefined" && !/[?&]music=live(&|$)/.test(location.search) && typeof OfflineAudioContext !== "undefined";
-  const PR_AHEAD = 3, PR_FADE = 0.015, PR_TAIL = 4.5;
-  const live = ctx.createBiquadFilter(); live.type = "lowpass"; live.frequency.value = 18000; live.Q.value = 0.4; live.connect(out);
-  let prBusy = false;
+  const PR_AHEAD = 3, PR_FADE = 0.015, PR_TAIL = 4.5, CUT_FADE = 0.3;
+  let prBusy = false, gen = 0;
+  const chunks = [];
+  function flushPr(restart = true) {
+    if (!PR) return;
+    gen++;
+    const now = ctx.currentTime;
+    for (const c of chunks.splice(0)) {
+      try {
+        if (c.at > now) c.s.stop();
+        else {
+          c.g.gain.cancelScheduledValues(now);
+          c.g.gain.setValueAtTime(1, now);
+          c.g.gain.linearRampToValueAtTime(0, now + CUT_FADE);
+          c.s.stop(now + CUT_FADE + 0.02);
+        }
+      } catch { /* already stopped */ }
+    }
+    if (restart && st.running) {
+      st.nextBar = now + 0.35;
+      prPump();
+    }
+  }
   function prPump() {
     if (!st.running || prBusy || st.nextBar > ctx.currentTime + PR_AHEAD * 4 * beat()) return;
     prBusy = true;
-    const T = st.nextBar, barLen = 4 * beat(), sr = ctx.sampleRate;
+    const T = st.nextBar, barLen = 4 * beat(), sr = ctx.sampleRate, mine = gen;
     st.nextBar = T + barLen;
     const oc = new OfflineAudioContext(2, Math.ceil(sr * (barLen + PR_TAIL)), sr);
     create(oc, oc.destination, st).renderTimeline(0.05 + barLen - 0.001);
     oc.startRendering().then(buf => {
+      if (!st.running || mine !== gen) return;
       const fl = Math.floor(sr * 0.1);
       for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < fl; i++) d[d.length - 1 - i] *= i / fl; }
       const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.connect(g).connect(live);
       const at = T - 0.05, now = ctx.currentTime;
       if (at >= now) s.start(at);
       else { g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + PR_FADE); s.start(now, now - at); st.late = (st.late || 0) + 1; }
-      s.onended = () => { s.disconnect(); g.disconnect(); };
-    }).catch(e => console.warn("[music] prerender failed", e)).finally(() => { prBusy = false; prPump(); });
+      const chunk = { s, g, at };
+      chunks.push(chunk);
+      s.onended = () => {
+        const i = chunks.indexOf(chunk); if (i >= 0) chunks.splice(i, 1);
+        try { s.disconnect(); g.disconnect(); } catch { /* ignore */ }
+      };
+    }).catch(e => console.warn("[music] prerender failed", e)).finally(() => { prBusy = false; if (st.running) prPump(); });
   }
   function liveFilter() {
-    if (!PR) return;
-    const f = st.mode === "run" && st.mood !== "lost" ? 2400 + st.target * 15600 : 18000;
+    if (!PR || !live) return;
+    const f = st.mood === "lost" ? 420 : st.mode === "run" ? 2400 + st.target * 15600 : 18000;
     live.frequency.cancelScheduledValues(ctx.currentTime); live.frequency.setTargetAtTime(f, ctx.currentTime, 0.4);
   }
 
   function setLayers(t, a) {
+    if (PR) { st.lv = { ...(st.lv || {}), ...a }; st.fq = a.filter; return; }
     const r = (k, val) => {
       const p = n.layer[k].gain;
       if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { p.cancelScheduledValues(t); p.setValueAtTime(st.lv?.[k] ?? p.value, t); }
@@ -168,9 +202,11 @@ function create(ctx, out, shared, fx) {
       st.lastAccent = { type: "signalLost", notes: [] };
       st.mood = "lost"; st.mode = "over"; st.target = 0.05;
       setLayers(t, arrangement("over", 0, "lost"));
+      liveFilter();
+      flushPr(true);
       if (fxOn()) v.powerDown(t, FX);
     },
-    reset() { st.mood = "play"; st.target = 0.1; st.lastAccent = { type: "reset", notes: [] }; },
+    reset() { st.mood = "play"; st.target = 0.1; st.lastAccent = { type: "reset", notes: [] }; liveFilter(); },
     big(t) { st.lastAccent = { type: "big", notes: [] }; sweep(t); if (fxOn()) v.riser(t, FX); }
   };
 
@@ -179,14 +215,15 @@ function create(ctx, out, shared, fx) {
     start() {
       if (st.running) return;
       st.running = true; st.nextBar = ctx.currentTime + (PR ? 0.35 : 0.1);
+      liveFilter();
       if (PR) { prPump(); st.timer = setInterval(prPump, 250); } else { tick(); st.timer = setInterval(tick, 100); }
     },
-    stop() { st.running = false; clearInterval(st.timer); },
+    stop() { st.running = false; clearInterval(st.timer); flushPr(false); },
     setIntensity(val) { st.target = Math.max(0, Math.min(1, Number(val) || 0)); liveFilter(); },
     setMode(name) {
-      if (!MODES.has(name)) return;
+      if (!MODES.has(name) || st.mode === name) return;
       if (name !== "over" && st.mood === "lost") st.mood = "play";
-      st.mode = name; liveFilter();
+      st.mode = name; liveFilter(); flushPr(true);
     },
     accent(type, at) { const fn = ACCENTS[type]; if (fn) fn(at ?? ctx.currentTime + 0.02); },
     /** Schedule bars from t=0.05 until `seconds`; fn(t) may return { intensity, accent, mode }. */

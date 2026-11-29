@@ -4,7 +4,7 @@
 .hud {
   position: sticky; top: 0; z-index: 10;
   height: var(--hud-h); display: flex; align-items: center; gap: 24px;
-  padding: 0 max(20px, env(safe-area-inset-left)) 0 max(20px, env(safe-area-inset-right));
+  padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
   background: linear-gradient(#060a0fee, #060a0fcc); backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
@@ -83,30 +83,30 @@
 /* ---------- Phones and narrow tablets ---------- */
 @media (max-width: 899px) {
   :root { --hud-h: 52px; --bar-h: 72px; }
-  .hud { gap: 8px; padding: 0 10px; }
+  .hud { gap: 6px; padding: env(safe-area-inset-top) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); }
   .brand-name { display: none; }
   .brand { padding: 4px; }
   .hud-stats { gap: 4px; justify-content: center; }
-  .hud-stat { flex-direction: column; align-items: center; gap: 3px; padding: 5px 9px; min-width: 52px; }
+  .hud-stat { flex-direction: column; align-items: center; gap: 3px; padding: 5px 7px; min-width: 48px; }
   .hud-stat dt { font-size: 8px; letter-spacing: .12em; }
-  .hud-stat dd { font-size: 14px; }
+  .hud-stat dd { font-size: 13.5px; }
   .hud-stat.hide-sm { display: none; }
   .mode-badge { display: none; }
-  .icon-btn { width: 44px; height: 44px; }
+  .icon-btn { width: 40px; height: 40px; }
 
   .stage {
     display: block; height: auto; padding: 10px 10px calc(var(--bar-h) + 16px + env(safe-area-inset-bottom));
   }
   .rail { display: none; }
   .field { display: flex; flex-direction: column; gap: 10px; }
-  .squad-strip { display: grid; grid-template-columns: repeat(var(--units, 2), minmax(0, 1fr)); gap: 6px; }
+  .squad-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 6px; }
   .comms { min-height: 38px; font-size: 12.5px; line-height: 1.4; display: grid; place-items: center; }
   .board-area { container-type: inline-size; }
 
   .action-bar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-    display: flex; gap: 6px; align-items: stretch;
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    display: flex; gap: 4px; align-items: stretch;
+    padding: 8px max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
     background: linear-gradient(#060a0fcc, #060a0ff5 30%); backdrop-filter: blur(10px);
     border-top: 1px solid var(--line);
   }

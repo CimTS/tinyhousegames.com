@@ -17,7 +17,10 @@ const clamp = v => Math.min(1, Math.max(0, Number(v) || 0));
 
 export function createSound(env = {}) {
   const AC = env.AudioContext ?? globalThis.AudioContext ?? globalThis.webkitAudioContext;
-  const store = env.storage ?? globalThis.localStorage;
+  let store = env.storage;
+  if (store === undefined) {
+    try { store = globalThis.localStorage; } catch { store = null; }
+  }
   const doc = env.document ?? globalThis.document;
   const makeMusic = env.music ?? null;
   const read = k => { try { return store?.getItem(k) ?? null; } catch { return null; } };
@@ -33,6 +36,7 @@ export function createSound(env = {}) {
 
   let volume = readVolume(), muted = read(MUTE_KEY) === "1";
   let ctx = null, master, sfx, mus, sting, duckGain, music = null;
+  let pendingMode = null, pendingIntensity = null;
   const Z = {};
   const active = [], lastHit = new Map(), log = [], listeners = new Set();
   const hidden = () => Boolean(doc?.hidden);
@@ -40,7 +44,7 @@ export function createSound(env = {}) {
   function init() {
     if (ctx) return ctx;
     if (!AC) return null;
-    ctx = new AC();
+    try { ctx = new AC(); } catch { return null; }
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.25;
     const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 9000; lp.Q.value = 0.3;
@@ -59,7 +63,11 @@ export function createSound(env = {}) {
     sting = ctx.createGain(); sting.gain.value = 0.9 * BASE.music * volume.sfx; sting.connect(lp);
     ZZFX.sampleRate = ctx.sampleRate;
     prewarm();
-    if (makeMusic) music = makeMusic(ctx, mus, null, { out: sting, on: () => !muted && volume.sfx > 0 });
+    if (makeMusic) {
+      music = makeMusic(ctx, mus, null, { out: sting, on: () => !muted && volume.sfx > 0 });
+      if (pendingMode) music.setMode?.(pendingMode);
+      if (pendingIntensity != null) music.setIntensity?.(pendingIntensity);
+    }
     return ctx;
   }
 
@@ -80,14 +88,14 @@ export function createSound(env = {}) {
 
   function unlock() {
     if (!init()) return;
-    if (ctx.state === "suspended") ctx.resume?.();
+    if (ctx.state === "suspended") ctx.resume?.()?.catch?.(() => {});
     if (music && !music.state.running && !hidden()) music.start();
   }
 
   function onVisibility() {
     if (!ctx) return;
-    if (hidden()) { ctx.suspend?.(); }
-    else if (!muted) { ctx.resume?.(); }
+    if (hidden()) { ctx.suspend?.()?.catch?.(() => {}); }
+    else if (!muted) { ctx.resume?.()?.catch?.(() => {}); }
   }
 
   function ramp(param, value, tc = 0.03) {
@@ -124,9 +132,12 @@ export function createSound(env = {}) {
   const ok = () => Boolean(ctx) && !muted && volume.sfx > 0 && !hidden() && ctx.state === "running";
 
   // Voice pool: at most MAX_VOICES sfx at once; the oldest fades out quickly to make room.
-  function addVoice(src, g, at, peak) {
-    const v = { src, g, at, peak }; active.push(v);
-    src.onended = () => { const i = active.indexOf(v); if (i >= 0) active.splice(i, 1); };
+  function addVoice(src, g, p, at, peak) {
+    const v = { src, g, p, at, peak }; active.push(v);
+    src.onended = () => {
+      const i = active.indexOf(v); if (i >= 0) active.splice(i, 1);
+      try { src.disconnect(); g.disconnect(); p?.disconnect(); } catch { /* already disconnected */ }
+    };
     while (active.length > MAX_VOICES) steal(active.shift());
   }
   function steal(v) {
@@ -151,15 +162,18 @@ export function createSound(env = {}) {
     s.buffer = buf; s.playbackRate.value = rate;
     g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vel, at + 0.005);
     g.gain.setValueAtTime(vel, Math.max(at + 0.005, end - 0.01)); g.gain.linearRampToValueAtTime(0, end + 0.005);
-    let node = s.connect(g);
-    if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; node = node.connect(p); }
-    node.connect(sfx); s.start(at); s.stop(end + 0.02); addVoice(s, g, at, vel);
+    let node = s.connect(g), p = null;
+    if (pan && ctx.createStereoPanner) { p = ctx.createStereoPanner(); p.pan.value = pan; node = node.connect(p); }
+    node.connect(sfx); s.start(at); s.stop(end + 0.02); addVoice(s, g, p, at, vel);
     log.push({ name, t, vel, rate, pan }); if (log.length > 64) log.shift();
     return true;
   }
 
+  function setMode(name) { pendingMode = name; music?.setMode?.(name); }
+  function setIntensity(v) { pendingIntensity = v; music?.setIntensity?.(v); }
+
   return {
-    init, unlock, onVisibility, play, duck, setMuted, setVolume,
+    init, unlock, onVisibility, play, duck, setMuted, setVolume, setMode, setIntensity,
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     get ctx() { return ctx; }, get music() { return music; }, get muted() { return muted; },
     get volume() { return { ...volume }; }, get voices() { return active.length; }, get log() { return log; },

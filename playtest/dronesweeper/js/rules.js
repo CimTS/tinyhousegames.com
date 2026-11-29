@@ -97,12 +97,26 @@ export function patrol(state) {
       const destination = cellAt(state, options[0]);
       destination.threat = "hostile";
       destination.cleared = false;
-      destination.revealed = hostile.revealed;
+      destination.revealed = destination.revealed || hostile.revealed;
+      if (destination.revealed) destination.flagged = false;
       hostile.threat = null;
       hostile.cleared = false;
       hostile.revealed = true;
+      hostile.flagged = false;
+      if (state.run?.mods?.exact) {
+        const touched = new Set([hostile.index, destination.index, ...neighbors(hostile.index, size), ...neighbors(destination.index, size)]);
+        for (const i of touched) {
+          const c = cellAt(state, i);
+          if (c.revealed) c.estimate = trueCount(state, i);
+        }
+      }
       moved++;
-    } else { damage(state, target, 1, "hostile patrol contact"); struck++; }
+    } else {
+      hostile.revealed = true;
+      hostile.flagged = false;
+      damage(state, target, 1, "hostile patrol contact");
+      struck++;
+    }
   }
   bus.emit("patrol", { count: moved + struck, moved, struck });
 }

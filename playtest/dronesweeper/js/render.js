@@ -22,6 +22,7 @@ function pips(unit, perPip = "pip") {
   const wrap = make("span", `pips${unit.hp <= 1 ? " low" : ""}`);
   for (let i = 0; i < unit.maxHp; i++) wrap.append(make("i", `${perPip}${i < unit.hp && unit.alive ? " on" : ""}`));
   for (let i = 0; i < (unit.armor || 0); i++) wrap.append(make("i", `${perPip} armor`));
+  wrap.setAttribute("role", "img");
   wrap.setAttribute("aria-label", `${unit.alive ? unit.hp : 0} of ${unit.maxHp} HP${unit.armor ? `, ${unit.armor} armor` : ""}`);
   return wrap;
 }
@@ -77,12 +78,13 @@ function renderSquad(state, handlers, hitId) {
     const chip = make("button", `chip u-${unit.id}${active?.id === unit.id ? " active" : ""}${unit.alive ? "" : " offline"}${hitId === unit.id ? " fx-hit" : ""}`);
     chip.type = "button";
     chip.disabled = !unit.alive || state.status !== "playing";
+    chip.setAttribute("aria-pressed", String(active?.id === unit.id));
     chip.setAttribute("aria-label", `${unit.name}, ${unit.hp} HP, move ${unit.moved ? "used" : "ready"}, action ${unit.acted ? "used" : "ready"}`);
     const body = make("span", "chip-body");
-    const name = make("span", "chip-name", unit.name);
+    const name = make("span", "chip-name");
     const dots = make("span", "dots");
     dots.append(make("i", unit.moved ? "used" : ""), make("i", unit.acted ? "used" : ""));
-    name.append(dots);
+    name.append(make("span", "", unit.name), dots);
     body.append(name, pips(unit));
     chip.append(badge(unit), body);
     chip.addEventListener("click", () => handlers.unit(unit.id));
@@ -103,6 +105,7 @@ function renderCommands(state, handlers) {
     const b = make("button", `cmd${state.selectedAction === a.id ? " selected" : ""}`);
     b.type = "button";
     b.disabled = !commandEnabled(state, unit, a);
+    b.setAttribute("aria-pressed", String(state.selectedAction === a.id));
     b.title = a.desc;
     b.append(icon(a.id), document.createTextNode(a.label), make("kbd", "", a.key));
     b.addEventListener("click", () => handlers.action(a.id));
@@ -116,6 +119,7 @@ function renderCommands(state, handlers) {
     const b = make("button", `bar-btn${state.selectedAction === a.id ? " selected" : ""}`);
     b.type = "button";
     b.disabled = !commandEnabled(state, unit, a);
+    b.setAttribute("aria-pressed", String(state.selectedAction === a.id));
     b.setAttribute("aria-label", `${a.label}: ${a.desc}`);
     b.append(icon(a.id), make("span", "", a.label));
     b.addEventListener("click", () => handlers.action(a.id));

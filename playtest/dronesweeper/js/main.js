@@ -48,13 +48,22 @@ function currentScreen() {
   return state.status === "won" && !state.runComplete ? "debrief" : "over";
 }
 
+const bgShell = () => (typeof document.querySelector === "function"
+  ? [document.querySelector("header.hud"), document.querySelector("main.stage"), document.querySelector("nav.action-bar")]
+  : []);
+function syncInert() {
+  const modal = overlayOpen();
+  for (const el of bgShell()) if (el) el.inert = modal;
+}
 function update() {
   setScreen(currentScreen());
   ui.canUndo = Boolean(history.snap) && ui.screen === "game" && state.status === "playing";
   if (ui.screen === "game") saveRun(state);
   render(state, ui, handlers);
-  if (ui.keyboard && ui.screen === "game" && !overlayOpen()) focusCursor(ui); }
-const overlayOpen = () => ui.guideOpen || ui.draftOpen || ui.screen !== "game" || state.status !== "playing";
+  syncInert();
+  if (ui.keyboard && ui.screen === "game" && !overlayOpen()) focusCursor(ui);
+}
+const overlayOpen = () => audioPanel.isOpen || ui.guideOpen || ui.draftOpen || ui.screen !== "game" || state.status !== "playing";
 
 /** After a command, pick sensible defaults so the next tap just works. */
 function settle() {
@@ -116,9 +125,9 @@ const handlers = {
 };
 
 function undoLast() {
+  const action = history.action || state.selectedAction;
   const prev = popUndo(history);
   if (!prev) return;
-  const action = state.selectedAction;
   state = prev;
   state.message = "Last command undone.";
   bus.emit("undo", { action });
@@ -152,6 +161,9 @@ function startRun(options) {
 
 function showTitle() {
   ui.screen = "title";
+  ui.draftOpen = false;
+  ui.offer = [];
+  ui.guideOpen = false;
   setDanger(0);
   ui.bestFloor = getBestFloor();
   ui.dailyRecord = getDailyRecord(dailySeed().date);
@@ -160,11 +172,17 @@ function showTitle() {
   document.getElementById(ui.hasSave ? "resumeBtn" : "newRunBtn").focus();
 }
 
-function openGuide() { ui.guideOpen = true; ui.guideIndex = 0; update(); document.getElementById("guideNext").focus(); }
+let guideReturnFocus = null;
+function openGuide() {
+  guideReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  ui.guideOpen = true; ui.guideIndex = 0; update(); document.getElementById("guideNext").focus();
+}
 function closeGuide() {
   ui.guideOpen = false;
   try { localStorage.setItem("dronesweeper_tutorial_seen", "1"); } catch { /* storage optional */ }
   update();
+  if (guideReturnFocus && guideReturnFocus.isConnected) guideReturnFocus.focus();
+  guideReturnFocus = null;
 }
 
 function continueAfterResult() {
@@ -221,7 +239,7 @@ document.addEventListener("keydown", event => {
     if (event.key === "ArrowLeft") document.getElementById("guidePrev").click();
     return;
   }
-  if (ui.draftOpen && /^[1-3]$/.test(event.key)) { const up = ui.offer[Number(event.key) - 1]; if (up) pickUpgrade(up.id); return; }
+  if (ui.draftOpen && !event.ctrlKey && !event.metaKey && !event.altKey && /^[1-3]$/.test(event.key)) { const up = ui.offer[Number(event.key) - 1]; if (up) pickUpgrade(up.id); return; }
   if (ui.screen !== "game" || overlayOpen()) {
     if (event.key === "?" ) openGuide();
     return;

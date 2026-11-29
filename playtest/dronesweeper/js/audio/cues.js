@@ -63,7 +63,7 @@ export const CUES = {
   repair(p, a) { [0, 4, 7].forEach((s, i) => a.play("chime", { t: i * 0.06, vel: 0.04, rate: semis(s) })); },
   jam(p, a) { a.play("crackle", { vel: 0.07, rate: 0.8 }); },
   unitDown(p, a) { a.play("down", { t: 0.12, vel: 0.11 }); a.duck(0.6, 1.6); },
-  danger(p, a) { music(a)?.setIntensity(Number(p.level) || 0); },
+  danger(p, a) { (a.setIntensity ? a.setIntensity(Number(p.level) || 0) : music(a)?.setIntensity(Number(p.level) || 0)); },
 
   // ---------- Turns and progression ----------
   turnEnd(p, a) { a.play("beep", { vel: 0.08 }); a.play("beep", { t: 0.09, vel: 0.06, rate: semis(5) }); },
@@ -71,7 +71,7 @@ export const CUES = {
     for (let i = 0; i < Math.min(4, p.count || 0); i++) a.play("servo", { t: 0.18 + i * 0.11, vel: 0.13, rate: semis(i % 2 ? -2 : 0) });
   },
   extract(p, a) { a.play("thruster", { vel: 0.12, pan: pan(a, p) }); a.duck(0.55, 1.8); },
-  floorClear(p, a) { music(a)?.accent("victory"); },
+  floorClear(p, a) { if ((p.floor || 0) < 10) music(a)?.accent("victory"); },
   runOver(p, a) {
     music(a)?.accent(p.win ? "complete" : "signalLost");
     a.duck(p.win ? 0.3 : 0.5, 1.4);
@@ -81,7 +81,7 @@ export const CUES = {
   // ---------- Interface ----------
   uiClick(p, a) { if (p.target !== "cell") a.play("tick", { vel: 0.05 }); },
   undo(p, a) { a.play("whirr", { vel: 0.05, rate: semis(-7) }); },
-  screen(p, a) { music(a)?.setMode?.(p.name); }
+  screen(p, a) { (a.setMode ? a.setMode(p.name) : music(a)?.setMode?.(p.name)); }
 };
 
 /** Event names with no cue. Should always be empty for anything the game emits. */

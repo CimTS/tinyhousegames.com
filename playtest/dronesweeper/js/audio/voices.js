@@ -55,7 +55,7 @@ export function makeVoices(ctx, n, rnd, mark) {
       [-7, 7].forEach(c => { const o = osc("sawtooth", hz(semi), t, end); o.detune.value = c; vib.connect(vg).connect(o.detune); const og = ctx.createGain(); og.gain.value = 0.4; o.connect(og).connect(f); });
       f.connect(g).connect(dest || n.layer.lead);
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.02);
-      g.gain.setValueAtTime(vel * 0.85, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + 0.3);
+      g.gain.linearRampToValueAtTime(vel * 0.85, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + 0.3);
     },
     // Low brass-like swell: stacked saws, filter opening slowly with the volume.
     brass(t, semis, dur, vel) {
@@ -78,7 +78,8 @@ export function makeVoices(ctx, n, rnd, mark) {
       const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
       s.buffer = n.noise; f.type = "bandpass"; f.frequency.value = 2200; f.Q.value = 0.9;
       env(g, t, 0.002, vel, 0.008, 0.14); s.connect(f).connect(g).connect(n.layer.drums); s.start(t, rnd() * 0.5); s.stop(t + 0.22);
-      const body = osc("triangle", 200, t, t + 0.12), bg = ctx.createGain(); body.frequency.exponentialRampToValueAtTime(150, t + 0.06);
+      const body = osc("triangle", 200, t, t + 0.12), bg = ctx.createGain();
+      body.frequency.setValueAtTime(200, t); body.frequency.exponentialRampToValueAtTime(150, t + 0.06);
       env(bg, t, 0.002, vel * 0.5, 0, 0.08); body.connect(bg).connect(n.layer.drums);
     },
     // Ticking sequencer: very short high-passed noise clicks.
@@ -92,7 +93,7 @@ export function makeVoices(ctx, n, rnd, mark) {
     tom(t, semi, vel) {
       mark("fill");
       const o = osc("sine", hz(semi - 12), t, t + 0.35), g = ctx.createGain();
-      o.frequency.exponentialRampToValueAtTime(hz(semi - 17), t + 0.25);
+      o.frequency.setValueAtTime(hz(semi - 12), t); o.frequency.exponentialRampToValueAtTime(hz(semi - 17), t + 0.25);
       env(g, t, 0.003, vel, 0.01, 0.25); o.connect(g).connect(n.layer.drums);
     },
     // Comms beep accent: two short sine blips, like a radio check.
@@ -105,7 +106,7 @@ export function makeVoices(ctx, n, rnd, mark) {
       mark("alarm");
       const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1700; f.connect(n.layer.alarm);
       [[19, 0], [15, 2]].forEach(([semi, at]) => {
-        const s = t + at * beat, o = osc("square", hz(semi), s, s + beat * 1.6), g = ctx.createGain();
+        const s = t + at * beat, o = osc("square", hz(semi), s, s + beat * 1.2 + 0.28), g = ctx.createGain();
         env(g, s, 0.02, vel, beat * 1.2, 0.2); o.connect(g).connect(f);
       });
     },

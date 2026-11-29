@@ -15,7 +15,8 @@
   user-select: none; -webkit-user-select: none; touch-action: manipulation;
   transition: box-shadow .5s;
 }
-@media (max-width: 899px) { .board { width: 100cqw; border-radius: 10px; } }
+@media (max-width: 899px) { .board { width: min(100cqw, max(240px, calc(100dvh - 280px))); border-radius: 10px; } }
+.board-row { display: contents; }
 
 .cell {
   --tone: var(--muted);

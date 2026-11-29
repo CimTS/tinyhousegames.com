@@ -168,6 +168,7 @@ const ACT = {
   probe(state, unit, cell) {
     spend(unit);
     cell.revealed = true;
+    cell.flagged = false;
     bus.emit("probe", { cell: cell.index, threatType: cell.threat, unit: unit.id });
     mapTiles(state, [cell.index]);
     if (cell.threat) {
@@ -189,7 +190,11 @@ const ACT = {
     spend(unit);
     clearThreat(state, cell, unit.id);
     if (state.run.mods.freePush) state.message = "Rams cleared it. No damage.";
-    else { damage(state, unit, 1, "pushing through debris"); state.message = "Cleared, at the cost of 1 HP."; }
+    else {
+      const before = unit.hp;
+      damage(state, unit, 1, "pushing through debris");
+      state.message = unit.hp < before ? "Cleared, at the cost of 1 HP." : "Cleared. Armor absorbed the hit.";
+    }
   },
   defuse(state, unit, cell) {
     spend(unit);

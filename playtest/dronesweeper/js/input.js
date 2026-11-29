@@ -34,6 +34,9 @@ export function moveCursor(index, dx, dy, size) {
 export function resolveTap(state, index) {
   const active = getCurrentUnit(state);
   const occupant = unitAt(state.units, index);
+  if (active && state.selectedAction === "repair" && validTarget(state, active, "repair", index)) {
+    return { type: "act", action: "repair", index };
+  }
   if (occupant && occupant !== active) return { type: "unit", id: occupant.id };
   if (active && validTarget(state, active, state.selectedAction, index)) {
     return { type: "act", action: state.selectedAction, index };

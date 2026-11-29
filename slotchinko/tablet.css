@@ -35,7 +35,8 @@
   body:not([data-stage="shop"]) .site-bar{display:none}
   /* On a boss blind the panel over the board already carries the rule. */
   body.boss-fight:not(.coaching):not([data-stage="shop"]) .phase-banner{display:none}
-  #slot-machine{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:14px}
+  #slot-machine{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:14px}
+  #slot-machine #spin-button{white-space:nowrap;padding-left:10px;padding-right:10px}
   #slot-machine .section-heading{grid-column:1/-1}
   #reels{grid-column:1;grid-row:2/4}
   #slot-machine .hand-row{grid-column:2;grid-row:2;padding:0 2px 8px}

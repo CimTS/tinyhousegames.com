@@ -525,5 +525,8 @@ body[data-felt="gold"] #plinko-canvas{border-color:#8a6a24;background:url(felts/
 .board-head-right{display:inline-flex;align-items:center;gap:8px}
 .speed-button{padding:2px 7px;border:1px solid #3a4965;border-radius:999px;background:#172033;color:#c9d6ee;font:700 10px 'DM Mono',monospace;letter-spacing:.6px;cursor:pointer;touch-action:manipulation}
 .speed-button.is-on{border-color:var(--cyan);background:#123b44;color:var(--cyan);box-shadow:0 0 8px #45f3e244}
-.drop-breakdown{font:700 9.5px 'DM Mono',monospace;letter-spacing:.4px;color:var(--muted);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-footer{align-items:center;gap:8px}
+#balls-left,#round-earned{white-space:nowrap;flex:none}
+.drop-breakdown{flex:1;min-width:0;font:700 9.5px 'DM Mono',monospace;letter-spacing:.4px;color:var(--muted);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shop-wallet b{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .daily-button{display:grid;gap:2px}.daily-button small{font:700 10px 'DM Mono',monospace;letter-spacing:.8px;color:var(--muted)}

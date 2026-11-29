@@ -41,7 +41,7 @@
   /* Shop open: the board shrinks in place and the market takes the room beside it. */
   .shop-active #app{grid-template-columns:var(--side) 270px minmax(0,780px)}
   .shop-active #shop-ui{display:block;grid-column:3;grid-row:3/-1;min-height:0;margin-bottom:10px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3a4965 transparent}
-  .shop-active #hand-management,.shop-active #plinko-section .micro{display:none}
+  .shop-active #hand-management,.shop-active #plinko-section .micro,.shop-active .drop-breakdown{display:none}
   .shop-grid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr))}
   .shop-next{position:sticky;bottom:0}
 

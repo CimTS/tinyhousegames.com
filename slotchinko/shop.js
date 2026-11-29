@@ -342,9 +342,14 @@
       } else if (item.action === "skip") {
         s.score = Math.max(s.score, s.target);
         this._payBlind();
+        this._eliteReward();
+        this._payMarker();
+        this._shatter();
+        s.marking = null;
         s.phase = "roundEnd";
         s.won = true;
         this.generateShop();
+        this._featShop();
         this.toast("BLIND SKIPPED · SHOP OPEN");
       } else if (item.action === "redeal") {
         s.deck = this._buildDeck();

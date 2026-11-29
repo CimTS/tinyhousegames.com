@@ -322,11 +322,19 @@
       this._rushSoon();
     }
     _rushSoon() {
+      window.clearTimeout(this.rushTimer);
       const show = () => !this.game.state.victory && this.overlays.showRush(this.game);
-      window.setTimeout(show, this.prefs.reducedMotion() ? 150 : 800);
+      this.rushTimer = window.setTimeout(show, this.prefs.reducedMotion() ? 150 : 800);
     }
     runEnded() {
-      window.setTimeout(() => this.overlays.showEnd(this.game.state), this.prefs.reducedMotion() ? 150 : 800);
+      window.clearTimeout(this.endTimer);
+      this.endTimer = window.setTimeout(() => this.overlays.showEnd(this.game.state), this.prefs.reducedMotion() ? 150 : 800);
+    }
+    clearEndTimers() {
+      window.clearTimeout(this.endTimer);
+      window.clearTimeout(this.rushTimer);
+      this.endTimer = 0;
+      this.rushTimer = 0;
     }
 
     scrollTop() {

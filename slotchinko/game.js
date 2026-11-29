@@ -10,6 +10,15 @@
   // Locked items (the unlock pool). Open by default; the page passes the player's own list from prefs.
   const defaultLocked = () => [];
 
+  function betterHand(a, b) {
+    if (a.category !== b.category) return a.category > b.category;
+    for (let i = 0; i < Math.max(a.tiebreak.length, b.tiebreak.length); i++) {
+      const d = (a.tiebreak[i] || 0) - (b.tiebreak[i] || 0);
+      if (d) return d > 0;
+    }
+    return false;
+  }
+
   class SlotchinkoGame {
     constructor({ view = null, seed = null, ng = 0, deckId = "house", locked = null } = {}) {
       this.view = view;
@@ -476,6 +485,7 @@
       const s = this.state;
       if (s.cards.length !== 5 || s.cards.some(c => !c)) return;
       const two = s.deckId === "wild-suit";
+      this._playChameleons();
       this._playJoker(two);
       this._playChameleons();
       const fx = this._effects(),
@@ -534,9 +544,8 @@
     _doubleTake(cards) {
       const top = [...cards].sort((a, b) => b.rank - a.rank)[0],
         six = [...cards, { ...top, id: `${top.id}-again` }],
-        names = Object.keys(window.SlotchinkoData.HANDS),
         fives = six.map((_, skip) => evaluatePokerHand(six.filter((__, i) => i !== skip)));
-      return fives.sort((a, b) => names.indexOf(b.name) - names.indexOf(a.name) || b.power - a.power)[0];
+      return fives.reduce((best, hand) => (betterHand(hand, best) ? hand : best));
     }
     /* A Chameleon takes the suit of the card on its left (the leftmost one keeps the suit it has). */
     _playChameleons() {
@@ -561,20 +570,12 @@
         j = s.cards.find(c => c && c.joker);
       if (!j) return;
       const tone = c => (twoTone ? { ...c, suit: c.suit === "heart" || c.suit === "diamond" ? "heart" : "spade" } : c);
-      const better = (a, b) => {
-        if (a.category !== b.category) return a.category > b.category;
-        for (let i = 0; i < Math.max(a.tiebreak.length, b.tiebreak.length); i++) {
-          const d = (a.tiebreak[i] || 0) - (b.tiebreak[i] || 0);
-          if (d) return d > 0;
-        }
-        return false;
-      };
       let best = null,
         pick = null;
       for (const suit of SUITS)
         for (let rank = 14; rank >= 2; rank--) {
           const r = evaluatePokerHand(s.cards.map(c => tone(c === j ? { ...c, rank, suit } : c)));
-          if (!best || better(r, best)) {
+          if (!best || betterHand(r, best)) {
             best = r;
             pick = { rank, suit };
           }
@@ -872,7 +873,7 @@
         this.payout({ id: "comp", icon: "✉", name: "COMP", amount: 1, unit: "¢", kind: "coin" });
       }
       if (fx.pressCoins > 0) {
-        const earned = Math.min(BALANCE.PRESS_CAP, Math.floor(s.roundScore / BALANCE.PRESS_STEP)) * fx.pressCoins;
+        const earned = Math.min(BALANCE.PRESS_CAP, Math.floor(s.score / BALANCE.PRESS_STEP)) * fx.pressCoins;
         if (earned > s.coinsEarnedThisBlind) {
           const add = earned - s.coinsEarnedThisBlind;
           s.coins += add;

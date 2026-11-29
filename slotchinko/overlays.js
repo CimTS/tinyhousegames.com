@@ -5,7 +5,8 @@
   const $ = id => document.getElementById(id);
   const read = () => {
     try {
-      return JSON.parse(localStorage.getItem(KEY)) || {};
+      const v = JSON.parse(localStorage.getItem(KEY));
+      return v && typeof v === "object" && !Array.isArray(v) ? v : {};
     } catch {
       return {};
     }
@@ -43,7 +44,7 @@
   const SAVE_VERSION = 2,
     // what a cleared save keeps: how the player likes the game set up, and that they have done the tutorial
     KEPT = ["motion", "tips", "vibration", "coached", "tipsSeen"];
-  const FRESH = () => ({ best: 0, bestRound: 0, wins: 0, found: [], deckBest: {}, setsFound: [] });
+  const FRESH = () => ({ v: SAVE_VERSION, best: 0, bestRound: 0, wins: 0, found: [], deckBest: {}, setsFound: [] });
   class Prefs {
     constructor() {
       const saved = read(),
@@ -79,6 +80,7 @@
     reset() {
       const motion = this.data.motion;
       this.data = { ...FRESH(), motion };
+      this.apply();
       write(this.data);
     }
     apply() {
@@ -821,6 +823,7 @@
       this.show("event-screen");
     }
     showEnd(s, sum) {
+      if (!s.victory && !(s.phase === "roundEnd" && !s.won)) return;
       this.endShown = true;
       const game = window.slotchinko,
         rec = this.prefs.recordRun(s, game),

@@ -163,7 +163,7 @@
       if (p.sticky || data.element === "club") {
         p.stickyUntil = this.clock + 27;
         ball.frictionAir = 0.045;
-        const keep = 0.78 * (1 - (p.sticky ? p.stick || 0 : 0));
+        const keep = Math.max(0.15, 0.78 * (1 - (p.sticky ? p.stick || 0 : 0)));
         Body.setVelocity(ball, { x: ball.velocity.x * keep, y: ball.velocity.y * keep });
       }
       if (p.splitsLeft > 0 && p.pegHits >= p.splitAt && this.balls.size < MAX_BALLS) {

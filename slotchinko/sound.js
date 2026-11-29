@@ -32,7 +32,12 @@
     master,
     sfx,
     music = null,
+    muted = false;
+  try {
     muted = localStorage.getItem(KEY) === "1";
+  } catch {
+    /* storage unavailable: start unmuted */
+  }
   // Phone speaker mode: most of this mix's energy is deep bass (kick and sub, under 150 Hz). A phone speaker cannot
   // play that; driven hard it rattles and distorts, and the limiter ducks everything else in time with a bass
   // nobody can hear. The mode trims the deep bass before the compressor. On by default on phones; a Settings switch.
@@ -216,7 +221,11 @@
   });
   function setMuted(m) {
     muted = m;
-    localStorage.setItem(KEY, m ? "1" : "0");
+    try {
+      localStorage.setItem(KEY, m ? "1" : "0");
+    } catch {
+      /* keep the live setting when storage is unavailable */
+    }
     if (ctx) {
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setTargetAtTime(m ? 0 : 0.35, ctx.currentTime, 0.08);
@@ -230,6 +239,20 @@
     } catch {
       /* private mode */
     }
+    if (ctx)
+      for (const h of bassCut) {
+        h.frequency.cancelScheduledValues(ctx.currentTime);
+        h.frequency.setTargetAtTime(small ? CUT.small : CUT.full, ctx.currentTime, 0.05);
+      }
+    syncUI();
+  }
+  function resetSpeaker() {
+    try {
+      localStorage.removeItem(SKEY);
+    } catch {
+      /* private mode */
+    }
+    small = phoneLike();
     if (ctx)
       for (const h of bassCut) {
         h.frequency.cancelScheduledValues(ctx.currentTime);
@@ -910,7 +933,7 @@
     // The audio readout refreshes whenever Settings is opened.
     for (const id of ["settings-button", "title-settings"])
       el(id)?.addEventListener("click", () => setTimeout(syncUI, 0));
-    setMuted(muted);
+    syncUI();
   });
   /* How the audio is keeping up on this device, for the readout in Settings. */
   const stats = () => ({
@@ -925,6 +948,7 @@
     stats,
     syncMood: g => setMood(g),
     setSmallSpeaker,
+    resetSpeaker,
     get smallSpeaker() {
       return small;
     },

@@ -44,7 +44,8 @@
     }
     if (e.repeat) return;
     if (k === "Escape") {
-      if (BACK[id]) $(BACK[id]).click();
+      const b = BACK[id] && $(BACK[id]);
+      if (b && !b.hidden && !b.disabled) b.click();
     } else if (
       id === "path-screen" &&
       (k.toLowerCase() === "r" || (e.target.id === "path-boss" && (k === "Enter" || k === " ")))

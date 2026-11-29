@@ -89,7 +89,7 @@
         ft = this._ft(),
         d = ft.drop;
       if (!d.pockets.includes(result.index)) d.pockets.push(result.index);
-      if (result.multiplier <= 0.5 || result.drained) ft.blind.half = true;
+      if ((this.physics.bucketValues?.[result.index] ?? 1) <= 0.5 || result.drained) ft.blind.half = true;
       if (!result.drained && (this.physics.jackpots?.() || [3]).includes(result.index)) d.jackpots++;
       ft.blind.landed++;
       if (crossed) {

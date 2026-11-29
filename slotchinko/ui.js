@@ -152,6 +152,8 @@
       else overlays.showPath(game);
     };
     const newRun = (opts = {}) => {
+      view.clearEndTimers();
+      overlays.endShown = false;
       save.clear();
       game.newRun(nextSeed(), {
         ng: opts.ng ?? 0,
@@ -279,13 +281,14 @@
       prefs.reset();
       if ($("clear-settings").checked) {
         try {
-          ["slotchinko-audio", "slotchinko-muted"].forEach(k => localStorage.removeItem(k));
+          ["slotchinko-audio", "slotchinko-muted", "slotchinko-speaker"].forEach(k => localStorage.removeItem(k));
         } catch {
           /* ignore */
         }
         window.SlotchinkoSound?.setVolume?.("music", 1);
         window.SlotchinkoSound?.setVolume?.("sfx", 1);
         window.SlotchinkoSound?.setMuted?.(false);
+        window.SlotchinkoSound?.resetSpeaker?.();
       }
       closeConfirm();
       view.toast("SAVE DATA CLEARED");

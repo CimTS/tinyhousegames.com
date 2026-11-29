@@ -91,7 +91,38 @@
       [-2, 2, 5, 10]
     ]
   ];
-  const progsFor = mood => (mood === "boss" ? BOSS_PROGS : mood === "shop" ? SHOP_PROGS : PROGS);
+  // Per-boss themes: distinct tempos and harmonic palettes.
+  const BOSS_TEMPO = { sonny: 1.18, undertow: 1.52, mirror: 1.06, house: 1.38 };
+  const BOSS_THEMES = {
+    // Heartless rugged Miami Vice: cold A Phrygian / minor-2nd tension.
+    sonny: [
+      [[0, 3, 7], [1, 5, 8], [-2, 1, 5], [0, 3, 7]],
+      [[0, 3, 7], [0, 3, 7], [1, 5, 8], [-5, -2, 2]]
+    ],
+    // Pumping clubscene soundtrack: driving Dorian / minor club lift.
+    undertow: [
+      [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-2, 2, 5]],
+      [[0, 3, 7], [-4, 0, 3], [5, 8, 12], [-2, 2, 5]]
+    ],
+    // Mathematical reflection: palindromic chords (bar 0<->3, bar 1<->2).
+    mirror: [
+      [[0, 3, 7], [-4, 0, 3], [-4, 0, 3], [0, 3, 7]],
+      [[0, 3, 7], [5, 8, 12], [5, 8, 12], [0, 3, 7]]
+    ],
+    // Dynamic celebratory finale that plays with the player.
+    house: [
+      [[0, 3, 7], [3, 7, 10], [-4, 0, 3], [-2, 2, 5]],
+      [[-4, 0, 3], [-2, 2, 5], [0, 3, 7], [3, 7, 10]]
+    ]
+  };
+  const FORM = ["A", "B", "A", "C"];
+  const MIRROR_AXIS = 24;
+  const mirrorReflect = (events, axis = MIRROR_AXIS) =>
+    events
+      .map(e => ({ at: Math.max(0, +(4 - e.at - e.len).toFixed(4)), semi: 2 * axis - e.semi, len: e.len }))
+      .sort((a, b) => a.at - b.at);
+  const progsFor = (mood, boss) =>
+    mood === "boss" ? BOSS_THEMES[boss] || BOSS_PROGS : mood === "shop" ? SHOP_PROGS : PROGS;
   // Arpeggio shapes: which chord tone the k-th step plays, for a chord of n tones.
   const ARPS = [
     // the original skip pattern
@@ -196,7 +227,7 @@
     drumBus.connect(bus);
     // layer gains (ramped)
     const layer = {};
-    ["pad", "bass", "drums", "hats", "arp", "lead"].forEach(k => {
+    ["pad", "bass", "drums", "hats", "arp", "lead", "shimmer"].forEach(k => {
       layer[k] = ctx.createGain();
       layer[k].gain.value = 0;
     });
@@ -206,6 +237,7 @@
     layer.hats.connect(drumBus);
     layer.arp.connect(leadBus);
     layer.lead.connect(leadBus);
+    layer.shimmer.connect(leadBus);
     // shared noise
     const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate),
       nd = nb.getChannelData(0);
@@ -237,6 +269,11 @@
       bar: 0,
       tempo: 1,
       mood: "play",
+      boss: null,
+      tier: 0,
+      close: false,
+      hype: 0,
+      mirrorPhrase: null,
       seed: 1,
       nextBar: 0,
       timer: null,
@@ -249,14 +286,15 @@
     };
     // Pre-rendered chunk contexts share st: start their layers/filter where the previous bar left them.
     if (shared && st.lv) {
-      for (const k in st.lv) n.layer[k].gain.value = st.lv[k];
+      for (const k in st.lv) if (n.layer[k]) n.layer[k].gain.value = st.lv[k];
       if (st.fq) n.tone.frequency.value = st.fq;
     }
     const rnd = () => {
       st.seed = (st.seed * 48271) % 2147483647;
       return st.seed / 2147483647;
     };
-    const beat = () => 60 / (BPM * st.tempo);
+    const effTempo = () => (st.mood === "boss" && BOSS_TEMPO[st.boss] ? BOSS_TEMPO[st.boss] : st.tempo);
+    const beat = () => 60 / (BPM * effTempo());
     // Optional "Vice" voice set (?music=vice): same composition, different voices, through a tape-wow bus.
     const V =
       typeof location !== "undefined" && /[?&]music=vice(&|$)/.test(location.search) && window.SlotchinkoVice
@@ -288,10 +326,14 @@
       pending = null;
     // bars rendered and waiting to play, or playing: { T, s, g, snap }
     const chunks = [];
-    const SNAP = ["bar", "prog", "seed", "intensity", "fq", "drum", "arp", "motif", "rhythm", "pendingBig"];
+    const SNAP = [
+      "bar", "prog", "seed", "intensity", "fq", "drum", "arp", "motif",
+      "rhythm", "pendingBig", "boss", "tier", "close", "hype", "mirrorPhrase"
+    ];
+    const cloneSnap = v => (v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v);
     const snapshot = () => {
       const o = { lv: { ...(st.lv || {}) } };
-      for (const k of SNAP) o[k] = Array.isArray(st[k]) ? [...st[k]] : st[k];
+      for (const k of SNAP) o[k] = cloneSnap(st[k]);
       return o;
     };
     /* A change of mood should be heard right away, not at the next bar line (up to three seconds off) with the old
@@ -508,6 +550,48 @@
       o.stop(t + dur + 0.1);
       o2.stop(t + dur + 0.1);
     }
+    // Warm Rhodes-style electric piano for the Shop/Lounge groove: sine body + fast-decaying bell tine.
+    function rhodes(t, semi, dur, vel, dest) {
+      const body = ctx.createOscillator(),
+        tine = ctx.createOscillator(),
+        bg = ctx.createGain(),
+        tg = ctx.createGain(),
+        f = ctx.createBiquadFilter();
+      body.type = "sine";
+      body.frequency.value = hz(semi);
+      tine.type = "triangle";
+      tine.frequency.value = hz(semi + 19);
+      f.type = "lowpass";
+      f.frequency.setValueAtTime(1900, t);
+      f.frequency.exponentialRampToValueAtTime(700, t + Math.max(0.2, dur));
+      body.connect(bg).connect(f);
+      tine.connect(tg).connect(f);
+      f.connect(dest || n.layer.pad);
+      env(ctx, bg, t, 0.012, vel, dur * 0.45, Math.min(0.8, dur * 0.5));
+      env(ctx, tg, t, 0.004, vel * 0.22, 0.01, 0.14);
+      body.start(t);
+      tine.start(t);
+      body.stop(t + dur + 0.9);
+      tine.stop(t + 0.25);
+    }
+    // Subtle filtered-noise tension swell for last hand or within 15% of the blind target.
+    function tensionRiser(t, dur, dest) {
+      const s = ctx.createBufferSource(),
+        f = ctx.createBiquadFilter(),
+        g = ctx.createGain();
+      s.buffer = n.noise;
+      s.loop = true;
+      f.type = "bandpass";
+      f.Q.value = 3.5;
+      f.frequency.setValueAtTime(320, t);
+      f.frequency.exponentialRampToValueAtTime(2400, t + dur * 0.85);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.032, t + dur * 0.8);
+      g.gain.linearRampToValueAtTime(0, t + dur);
+      s.connect(f).connect(g).connect(dest);
+      s.start(t);
+      s.stop(t + dur + 0.05);
+    }
 
     function setLayers(t, i) {
       // Hold the real level at t (not a stale .value read) before ramping.
@@ -524,15 +608,28 @@
       const fail = st.mood === "fail",
         shop = st.mood === "shop",
         boss = st.mood === "boss",
-        last = st.mood === "last";
-      r("pad", shop ? 0.13 : 0.11);
-      r("bass", fail ? 0.12 : shop ? 0.24 : boss ? 0.36 : 0.32);
+        last = st.mood === "last",
+        bossKey = boss && BOSS_THEMES[st.boss] ? st.boss : null,
+        sec = FORM[Math.floor((st.bar % 16) / 4)],
+        hype = bossKey === "house" ? st.hype || 0 : 0;
+      const padLv = shop ? 0.18 : bossKey === "sonny" ? 0.08 : bossKey === "undertow" ? 0.09 : 0.11;
+      const bassLv = fail ? 0.12 : shop ? 0.26 : bossKey === "undertow" ? 0.4 : boss ? 0.36 : 0.32;
+      r("pad", padLv);
+      r("bass", bassLv);
       // The last hand always has its heartbeat; the shop never has drums.
-      r("drums", fail || shop ? 0 : last ? 0.5 : i > 0.33 ? 0.5 + (i - 0.33) * 0.5 : 0);
-      r("hats", fail || shop || last ? 0 : i > 0.4 ? 0.045 + (i - 0.4) * 0.05 : 0);
-      r("arp", fail ? 0 : shop ? 0.07 : i > 0.2 ? 0.07 + i * 0.05 : 0);
-      r("lead", fail ? 0 : shop ? 0.07 : i > 0.7 ? 0.09 : 0);
-      const fq = fail ? 500 : shop ? 2600 : (1100 + i * i * 5200) * (last ? 0.6 : 1);
+      r("drums", fail || shop ? 0 : last ? 0.5 : bossKey ? 0.72 : i > 0.33 ? 0.5 + (i - 0.33) * 0.5 : 0);
+      const hatLv = fail || shop || last ? (st.close && !fail && !shop ? 0.04 : 0) :
+        bossKey === "undertow" ? 0.095 : bossKey ? 0.075 : i > 0.4 ? 0.045 + (i - 0.4) * 0.05 : 0;
+      r("hats", hatLv);
+      const arpLv = fail ? 0 : shop ? 0.03 : bossKey ? 0.11 : i > 0.2 ? 0.07 + i * 0.05 : 0;
+      r("arp", arpLv);
+      const leadLv = fail || shop ? 0 : bossKey === "house" ? 0.1 + hype * 0.05 : bossKey ? 0.095 : i > 0.7 ? 0.09 : 0;
+      r("lead", leadLv);
+      const shimLv = fail ? 0 : st.tier >= 3 ? 0.13 : st.tier >= 2 ? 0.075 : hype > 0.2 ? 0.09 : 0;
+      r("shimmer", shimLv);
+      const secLift = sec === "B" ? 1.12 : sec === "C" ? 1.06 : 1;
+      const baseFq = fail ? 500 : shop ? 1650 : (1100 + i * i * 5200) * (last ? 0.6 : 1) * secLift;
+      const fq = bossKey === "sonny" ? Math.min(baseFq, 2600) : bossKey === "undertow" ? Math.max(baseFq, 3200) : baseFq;
       n.tone.frequency.cancelScheduledValues(t);
       n.tone.frequency.setValueAtTime(n.tone.frequency.value, t);
       n.tone.frequency.exponentialRampToValueAtTime(fq, t + (st.cut ? 0.3 : 2));
@@ -546,7 +643,12 @@
       const mood = st.mood,
         shop = mood === "shop",
         boss = mood === "boss",
-        last = mood === "last";
+        last = mood === "last",
+        bossKey = boss && BOSS_THEMES[st.boss] ? st.boss : null,
+        secIdx = Math.floor((st.bar % 16) / 4),
+        sec = FORM[secIdx],
+        phBar = st.bar % 4,
+        hype = bossKey === "house" ? st.hype || 0 : 0;
       // A new section every 8 bars: its own drum pattern, arpeggio shape, lead motif and rhythm.
       if (st.bar % 8 === 0 || st.motif == null) {
         st.drum = Math.floor(rnd() * 3);
@@ -559,78 +661,214 @@
           st.motif.push(idx);
         }
       }
-      const set = progsFor(mood),
-        chord = set[st.prog % set.length][st.bar % 4];
+      const set = progsFor(mood, bossKey),
+        progIdx = (st.prog + (sec === "C" && bossKey !== "mirror" && set.length > 1 ? 1 : 0)) % set.length,
+        chord = set[progIdx][phBar];
       st.tl.push({ t: st.gT != null ? st.gT : t, chord });
       if (st.tl.length > 16) st.tl.shift();
       // the first bar after a mood change snaps its levels and tone into place instead of easing over a bar
       setLayers(t, i);
       st.cut = false;
-      chord.forEach(s => padVoice(t, s, bar * 0.92, chord.length > 3 ? 0.18 : 0.22, shop ? 0.5 : i));
-      padVoice(t, chord[0] - 12, bar * 0.92, 0.12, i * 0.5);
-      // bass: root on 1 and 3 with a fifth touch at mid intensity; a boss drives it in eighths; the shop walks to the fifth
-      if (boss) for (let x = 0; x < 4; x += 0.5) bass(t + x * b, chord[0], b * 0.42, x % 1 ? 0.42 : 0.7);
-      else {
-        bass(t, chord[0], b * 1.8, 0.8);
-        bass(t + b * 2, shop ? chord[2] - 12 : chord[0], b * 1.2, 0.6);
-        if (i > 0.45 && !shop && !last) bass(t + b * 3.5, chord[0] + 7, b * 0.45, 0.45);
+      // Pad / Rhodes: Shop uses stripped-down filtered Rhodes comping; bosses shape pad brightness & density.
+      if (shop) {
+        chord.forEach(s => rhodes(t, s, b * 2.1, 0.2));
+        chord.forEach(s => rhodes(t + b * 2.5, s, b * 1.35, 0.14));
+      } else if (bossKey === "undertow") {
+        chord.forEach(s => padVoice(t, s, b * 1.4, 0.17, 0.65));
+        chord.forEach(s => padVoice(t + b * 2.5, s, b * 1.2, 0.15, 0.75));
+      } else {
+        const bright = bossKey === "sonny" ? 0.2 : bossKey === "mirror" ? 0.35 : i;
+        chord.forEach(s => padVoice(t, s, bar * 0.92, chord.length > 3 ? 0.18 : 0.22, bright));
+        padVoice(t, chord[0] - 12, bar * 0.92, bossKey === "sonny" ? 0.08 : 0.12, i * 0.5);
       }
-      // drums: three patterns; the last hand is a heartbeat; a fill closes every section
+      // Bass: per-boss grooves, shop walking groove, or adaptive play groove with section-C turnaround.
+      if (bossKey === "sonny") {
+        for (let x = 0; x < 4; x += 0.5) {
+          const note = x === 3.5 ? chord[0] + 1 : chord[0];
+          bass(t + x * b, note, b * 0.36, x % 2 === 0 ? 0.85 : 0.48);
+        }
+      } else if (bossKey === "undertow") {
+        // Sidechain-pumping club bass on off-beats.
+        for (let k = 0; k < 4; k++) bass(t + (k + 0.5) * b, chord[0], b * 0.42, 0.86);
+        bass(t + b * 3.75, chord[0] + 12, b * 0.22, 0.58);
+      } else if (bossKey === "mirror") {
+        // Symmetrical steady bass pulse (beats 0, 1.5, 2.5 mirror around beat 2).
+        bass(t, chord[0], b * 1.2, 0.76);
+        bass(t + b * 1.5, chord[0] + 7, b * 0.45, 0.5);
+        bass(t + b * 2.5, chord[0] + 7, b * 0.45, 0.5);
+      } else if (bossKey === "house") {
+        const pts = [0, 0.75, 1.5, 2, 2.75, 3.5];
+        pts.forEach((x, idx) => {
+          const jump = hype > 0.25 && idx % 2 === 1 ? 12 : idx === 5 ? 7 : 0;
+          bass(t + x * b, chord[0] + jump, b * 0.42, x % 2 === 0 ? 0.82 : 0.58);
+        });
+      } else {
+        if (boss) for (let x = 0; x < 4; x += 0.5) bass(t + x * b, chord[0], b * 0.42, x % 1 ? 0.42 : 0.7);
+        else {
+          bass(t, chord[0], b * 1.8, 0.8);
+          bass(t + b * 2, shop ? chord[2] - 12 : chord[0], b * 1.2, 0.6);
+          if (shop) bass(t + b * 3, chord[0] - 2, b * 0.8, 0.45);
+          else if ((i > 0.45 || sec === "C") && !last) {
+            const turn = sec === "C" && phBar === 3 ? chord[0] - 2 : chord[0] + 7;
+            bass(t + b * 3.5, turn, b * 0.45, 0.45);
+          }
+        }
+      }
+      // Drums: last-hand heartbeat, boss signatures, or 3 procedural patterns with A-B-A-C fills.
       if (last)
         for (let k = 0; k < 4; k += 2) {
           kick(t + k * b, 0.8);
           kick(t + (k + 0.38) * b, 0.5);
         }
       else if (!shop) {
-        const busy = i > 0.55;
-        for (let k = 0; k < 4; k++) {
-          if (st.drum === 2 && busy)
-            // four on the floor
-            kick(t + k * b, k % 2 ? 0.6 : 0.85);
-          // the original
-          else if (k === 0 || (k === 2 && busy && st.drum === 0)) kick(t + k * b, 0.85);
-          if (k === 1 || k === 3) snare(t + k * b, boss ? 0.22 : 0.18);
+        if (bossKey === "sonny") {
+          [0, 1.5, 2.5].forEach(x => kick(t + x * b, x === 0 ? 0.92 : 0.72));
+          snare(t + b, 0.32);
+          snare(t + b * 3, 0.32);
+          if (st.bar % 4 === 3) snare(t + b * 3.5, 0.22);
+          for (let x = 0; x < 4; x += 0.5) hat(t + x * b, x % 1 ? 0.7 : 0.45, false);
+        } else if (bossKey === "undertow") {
+          for (let k = 0; k < 4; k++) kick(t + k * b, 0.92);
+          snare(t + b, 0.24);
+          snare(t + b * 3, 0.24);
+          if (st.bar % 8 === 7)
+            for (let k = 0; k < 8; k++) snare(t + (2 + k * 0.25) * b, 0.08 + k * 0.03);
+          for (let x = 0; x < 4; x += 0.25) {
+            const off = Math.abs((x % 1) - 0.5) < 0.01;
+            hat(t + x * b, off ? 0.88 : 0.32, off);
+          }
+        } else if (bossKey === "mirror") {
+          kick(t, 0.8);
+          kick(t + b * 2, 0.8);
+          snare(t + b, 0.16);
+          snare(t + b * 3, 0.16);
+          const fwdHats = [0, 0.5, 1.5, 2, 3];
+          const hats = phBar < 2 ? fwdHats : fwdHats.map(x => +(3.5 - x).toFixed(4)).sort((a, c) => a - c);
+          hats.forEach(x => hat(t + x * b, x % 1 ? 0.65 : 0.42, false));
+        } else if (bossKey === "house") {
+          [0, 1.5, 2.5, 3.25].forEach(x => kick(t + x * b, x === 0 ? 0.9 : 0.68));
+          snare(t + b, 0.24);
+          snare(t + b * 2.75, 0.12);
+          snare(t + b * 3, 0.26);
+          if (hype > 0.35 || st.bar % 4 === 3)
+            for (let k = 0; k < 4; k++) snare(t + (3 + k * 0.25) * b, 0.1 + k * 0.045);
+          for (let x = 0; x < 4; x += 0.25)
+            hat(t + x * b, (x % 1 === 0.5 ? 0.78 : 0.42) * (0.8 + rnd() * 0.2), x === 1.5 || x === 3.5);
+        } else {
+          const busy = i > 0.55;
+          for (let k = 0; k < 4; k++) {
+            if (st.drum === 2 && busy)
+              // four on the floor
+              kick(t + k * b, k % 2 ? 0.6 : 0.85);
+            // the original
+            else if (k === 0 || (k === 2 && busy && st.drum === 0)) kick(t + k * b, 0.85);
+            if (k === 1 || k === 3) snare(t + k * b, boss ? 0.22 : 0.18);
+          }
+          // pushed
+          if (st.drum === 1 && busy) {
+            kick(t + b * 1.5, 0.55);
+            kick(t + b * 2.5, 0.7);
+          }
+          if (i > 0.75 && st.drum !== 2) kick(t + b * 2.5, 0.5);
+          // 8-bar fill and 16-bar section-C turnaround fill
+          if (st.bar % 16 === 15) {
+            kick(t + b * 2.5, 0.75);
+            for (let k = 0; k < 6; k++) snare(t + (2.5 + k * 0.25) * b, 0.08 + k * 0.032);
+          } else if (st.bar % 8 === 7 && i > 0.5)
+            for (let k = 0; k < 4; k++) snare(t + (3 + k * 0.25) * b, 0.07 + k * 0.035);
+          const hatStep = i > 0.75 ? 0.25 : 0.5;
+          for (let x = 0; x < 4; x += hatStep)
+            hat(
+              t + x * b + (Math.round(x / hatStep) % 2 ? b * 0.03 : 0),
+              (x % 1 === 0 ? 0.5 : 0.8) * (0.7 + rnd() * 0.3),
+              x === 3.5
+            );
         }
-        // pushed
-        if (st.drum === 1 && busy) {
-          kick(t + b * 1.5, 0.55);
-          kick(t + b * 2.5, 0.7);
-        }
-        if (i > 0.75 && st.drum !== 2) kick(t + b * 2.5, 0.5);
-        // fill
-        if (st.bar % 8 === 7 && i > 0.5) for (let k = 0; k < 4; k++) snare(t + (3 + k * 0.25) * b, 0.07 + k * 0.035);
-        const hatStep = i > 0.75 ? 0.25 : 0.5;
-        for (let x = 0; x < 4; x += hatStep)
-          hat(
-            t + x * b + (Math.round(x / hatStep) % 2 ? b * 0.03 : 0),
-            (x % 1 === 0 ? 0.5 : 0.8) * (0.7 + rnd() * 0.3),
-            x === 3.5
-          );
       }
-      // arp: chord tones up an octave, 8ths -> 16ths at high intensity, in this section's shape
-      const step = i > 0.7 && !shop ? 0.25 : 0.5,
-        tones = chord.concat(chord[0] + 12),
-        shape = ARPS[shop ? 1 : st.arp];
-      for (let x = 0, k = 0; x < 4; x += step, k++)
-        pluck(t + x * b, tones[shape(k, tones.length)] + 12, step * b * 1.4, 0.5, n.layer.arp);
-      // lead: the section's motif answers on bars 2 and 4, its last note free to move; a third joins it at the top
-      const leadBar = shop ? st.bar % 4 === 3 : st.bar % 2 === 1;
-      if (leadBar) {
+      // Arp & Lead: Mirror computes exact retrograde-inversion across bars 0-1 -> 2-3.
+      const tones = chord.concat(chord[0] + 12);
+      if (bossKey === "mirror") {
+        if (phBar === 0 || !st.mirrorPhrase) st.mirrorPhrase = { arp: [[], []], lead: [[], []] };
         const pat = LEAD_RHYTHMS[st.rhythm];
-        pat.forEach(([at, len], k) => {
-          let idx = st.motif[k % st.motif.length];
-          if (k === pat.length - 1) idx = Math.max(2, Math.min(9, idx + Math.floor(rnd() * 3) - 1));
-          pluck(t + at * b, PENTA[idx] + 12, len * b, 0.7, n.layer.lead, "sine");
-          if (i > 0.85 && !shop)
-            pluck(t + at * b, PENTA[Math.min(9, idx + 2)] + 12, len * b, 0.3, n.layer.lead, "sine");
-        });
+        if (phBar < 2) {
+          const arpEv = [];
+          const shape = ARPS[st.arp];
+          for (let x = 0, k = 0; x < 4; x += 0.5, k++) {
+            const ev = { at: x, semi: tones[shape(k, tones.length)] + 12, len: 0.5 };
+            arpEv.push(ev);
+            pluck(t + ev.at * b, ev.semi, ev.len * b * 1.3, 0.48, n.layer.arp);
+          }
+          const leadEv = [];
+          if (phBar === 1) {
+            pat.forEach(([at, len], k) => {
+              const ev = { at, semi: PENTA[st.motif[k % st.motif.length]] + 12, len };
+              leadEv.push(ev);
+              pluck(t + ev.at * b, ev.semi, ev.len * b, 0.68, n.layer.lead, "sine");
+            });
+          }
+          st.mirrorPhrase.arp[phBar] = arpEv;
+          st.mirrorPhrase.lead[phBar] = leadEv;
+        } else {
+          const srcIdx = 3 - phBar;
+          const arpRef = mirrorReflect(st.mirrorPhrase.arp[srcIdx] || []);
+          const leadRef = mirrorReflect(st.mirrorPhrase.lead[srcIdx] || []);
+          arpRef.forEach(ev => pluck(t + ev.at * b, ev.semi, ev.len * b * 1.3, 0.48, n.layer.arp));
+          leadRef.forEach(ev => pluck(t + ev.at * b, ev.semi, ev.len * b, 0.68, n.layer.lead, "sine"));
+        }
+      } else {
+        // Arp: section B shifts the arp shape for contrast; bosses tune density & phrasing.
+        const arpShapeIdx = shop ? 1 : (st.arp + (sec === "B" ? 1 : 0)) % ARPS.length;
+        const shape = ARPS[arpShapeIdx];
+        if (bossKey === "sonny") {
+          [0.5, 2.5].forEach((x, k) => {
+            pluck(t + x * b, chord[k % chord.length] + 12, b * 0.32, 0.56, n.layer.arp);
+            pluck(t + x * b, chord[0] + 13, b * 0.25, 0.28, n.layer.arp);
+          });
+        } else {
+          const step =
+            bossKey === "undertow" || bossKey === "house" ? 0.25 : i > 0.7 && !shop ? 0.25 : 0.5;
+          const octLift = bossKey === "house" && hype > 0.3 ? 24 : 12;
+          for (let x = 0, k = 0; x < 4; x += step, k++)
+            pluck(t + x * b, tones[shape(k, tones.length)] + octLift, step * b * 1.4, 0.5, n.layer.arp);
+        }
+        // Lead: section B answers in call-and-response (+1 degree on odd notes); House responds to hype.
+        const leadBar =
+          shop ? false : bossKey === "house" && hype > 0.2 ? true : st.bar % 2 === 1;
+        if (leadBar) {
+          const pat = LEAD_RHYTHMS[st.rhythm];
+          pat.forEach(([at, len], k) => {
+            let idx = st.motif[k % st.motif.length];
+            if (sec === "B" && k % 2 === 1) idx = Math.min(9, idx + 1);
+            if (k === pat.length - 1) idx = Math.max(2, Math.min(9, idx + Math.floor(rnd() * 3) - 1));
+            const reg = bossKey === "sonny" ? 0 : 12;
+            pluck(t + at * b, PENTA[idx] + reg, len * b, 0.7, n.layer.lead, "sine");
+            if ((i > 0.85 || (bossKey === "house" && hype > 0.25)) && !shop) {
+              const harm = bossKey === "house" ? PENTA[idx] + 24 : PENTA[Math.min(9, idx + 2)] + 12;
+              pluck(t + at * b, harm, len * b, 0.34, n.layer.lead, "sine");
+            }
+          });
+        }
+      }
+      // VIP / Whale shimmer stem (and House hype sparkle): deterministic high-octave chord tones.
+      if (!shop && (st.tier >= 2 || (bossKey === "house" && hype > 0.2))) {
+        const sStep = st.tier >= 3 || hype > 0.45 ? 0.5 : 1;
+        for (let x = 0.5, k = 0; x < 4; x += sStep, k++) {
+          const note = chord[(k + st.bar) % chord.length] + 24;
+          pluck(t + x * b, note, sStep * b * 1.6, 0.36, n.layer.shimmer, "sine");
+        }
+      }
+      // Tension pulse & riser when on last hand or within 15% of the blind target.
+      if (!shop && mood !== "fail" && (last || st.close)) {
+        for (let k = 0; k < 4; k++) hat(t + (k + 0.5) * b, 0.36, false);
+        if (phBar === 3) tensionRiser(t + bar * 0.5, bar * 0.5, n.bus);
       }
       if (st.pendingBig && !fx) {
         riser(t, n.bus);
         st.pendingBig = 0;
       }
+      if (st.hype > 0) st.hype = st.hype < 0.03 ? 0 : +(st.hype * 0.78).toFixed(3);
       st.bar++;
-      if (st.bar % 8 === 0) st.prog = (st.prog + 1) % 6;
+      if (st.bar % 16 === 0) st.prog = (st.prog + 1) % 6;
       return t + bar;
     }
 
@@ -700,6 +938,21 @@
         st.tempo = mood === "fail" ? 0.8 : 1;
         flush();
       },
+      /* Select the active boss theme ("sonny" | "undertow" | "mirror" | "house" | null). */
+      setBoss(boss) {
+        const next = BOSS_THEMES[boss] ? boss : null;
+        if (st.boss === next) return;
+        st.boss = next;
+        st.mirrorPhrase = null;
+        if (st.mood === "boss") flush();
+      },
+      /* Dynamic run-state stems: tier (0..3 for Regular/VIP/Whale), close (within 15% of blind), boss. */
+      setRunState(opts) {
+        if (!opts || typeof opts !== "object") return;
+        if ("tier" in opts) st.tier = Math.max(0, Math.min(3, Number(opts.tier) || 0));
+        if ("close" in opts) st.close = !!opts.close;
+        if ("boss" in opts) api.setBoss(opts.boss);
+      },
       /* The chord sounding at a time (now by default), as semitones from A: lets the effects play in key. */
       chordAt(time = ctx.currentTime) {
         let hit = null;
@@ -718,11 +971,19 @@
           prerender: PR,
           mood: st.mood,
           time: now,
-          barBegan: heard ? heard.t : null
+          barBegan: heard ? heard.t : null,
+          boss: st.boss,
+          section: FORM[Math.floor((st.bar % 16) / 4)],
+          tier: st.tier || 0,
+          close: !!st.close,
+          hype: st.hype || 0
         };
       },
       accent(type, at, step) {
         const t = at ?? ctx.currentTime + 0.02;
+        if (type === "big" || type === "climb" || type === "target") {
+          st.hype = Math.min(1, +((st.hype || 0) + (type === "target" ? 0.5 : 0.35)).toFixed(3));
+        }
         if (type === "big") {
           sweep(t);
           if (!fx) st.pendingBig = 1;
@@ -784,13 +1045,16 @@
           st.target = 0.15;
         }
       },
-      // Offline render helper: fn(seconds) -> optional {intensity, accent}
+      // Offline render helper: fn(seconds) -> optional {intensity, accent, mood, boss, runState}
       renderTimeline(seconds, fn) {
         let t = 0.05;
         const evs = [];
         while (t < seconds) {
           const e = fn ? fn(t) : null;
           if (e) {
+            if (e.mood != null) api.setMood(e.mood);
+            if (e.boss !== undefined) api.setBoss(e.boss);
+            if (e.runState) api.setRunState(e.runState);
             if (e.intensity != null) api.setIntensity(e.intensity);
             if (e.accent) api.accent(e.accent, t);
           }
@@ -801,5 +1065,8 @@
     };
     return api;
   }
+  create.mirrorReflect = mirrorReflect;
+  create.BOSS_TEMPO = BOSS_TEMPO;
+  create.FORM = FORM;
   window.SlotchinkoMusic = create;
 })();

@@ -668,8 +668,23 @@
     const s = g.state;
     return s.target ? Math.min(1, s.score / s.target) * 0.85 + (s.phase === "drop" ? 0.15 : 0) : 0.2;
   };
+  const tierFor = g => {
+    const b = g && typeof g.build === "function" ? g.build() : null;
+    if (b && b.tier === "Whale") return 3;
+    if (b && b.tier === "VIP") return 2;
+    const sets = g && typeof g._effects === "function" ? g._effects()?.sets : null;
+    return sets ? sets.reduce((m, s) => Math.max(m, s.step || 0), 0) : 0;
+  };
+  const syncRunState = g => {
+    if (!music || !music.setRunState || !g || !g.state) return;
+    const s = g.state,
+      boss = s.boss && typeof s.boss === "object" ? s.boss.id || null : s.boss || null,
+      close = !!(s.target > 0 && s.score >= s.target * 0.85 && s.score < s.target && s.phase !== "roundEnd");
+    music.setRunState({ tier: tierFor(g), close, boss });
+  };
   const mood = g => {
     if (music) music.setIntensity(intensityOf(g));
+    syncRunState(g);
   };
 
   /* The big-moment sting (filter sweep, riser, chord). When several balls land in the x4 pocket together it
@@ -718,6 +733,7 @@
             ? "boss"
             : "play";
   const setMood = g => {
+    syncRunState(g);
     const m = moodFor(g.state);
     if (m && music && music.setMood) music.setMood(m);
   };
@@ -869,6 +885,7 @@
       },
       function (c) {
         if (this.state.coins < c) S.buy();
+        syncRunState(this);
       }
     );
     wrap(
@@ -879,6 +896,7 @@
       },
       function (c) {
         if (this.state.coins > c) S.buy();
+        syncRunState(this);
       }
     );
     wrap(

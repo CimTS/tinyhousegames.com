@@ -40,7 +40,8 @@
       `${squares}/${B.CARDS.length * 25} SQUARES · ${lines}/${B.CARDS.length * B.LINES.length} LINES`;
     const tabs = B.CARDS.map(c => {
       const on = c.id === def.id,
-        face = `<span class="bingo-face">${art[c.boss || "host"] || ""}</span>`,
+        faceId = c.boss || "host",
+        face = `<span class="bingo-face boss-art" data-art="${faceId}" aria-hidden="true">${art[faceId] || ""}</span>`,
         fresh = c.squares.some(q => news.includes(q.id)),
         attrs = `class="bingo-tab ${on ? "is-on" : ""} ${fresh ? "has-new" : ""}" data-bingo-card="${c.id}" aria-pressed="${on}"`;
       return `<button type="button" ${attrs}>${face}<b>${SHORT[c.id]}</b><small>${states[c.id].count}/25</small></button>`;

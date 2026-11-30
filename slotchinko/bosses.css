@@ -8,6 +8,7 @@
 .boss-art[data-art="mirror"]{background-image:url(portraits/mirror.webp)}
 .boss-art[data-art="host"]{background-image:url(portraits/host.webp)}
 .boss-art[data-art="house"]{background-image:url(portraits/house.webp)}
+.bingo-face.boss-art{width:36px;height:36px;border-radius:8px}
 .boss-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
 .boss-copy b{font:800 15px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.8px;color:#fff}
 .boss-copy small{font:500 10.5px/1.25 'DM Mono',monospace;color:#ffb3d4}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b2632">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Pools of Aestuary Playtest · Tiny House Games</title>
+  <meta name="description" content="A quiet tide-pool puzzle about guiding little creatures home.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./assets/vendor/tsparticles.slim.bundle.min.js" defer></script>
+  <script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to the puzzle</a>
+  <div class="site-frame">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Home">
+        <svg class="brand-mark" aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><path d="M13 29c-3-4 .1-7 3-8 .2-5 4.6-6.7 8-5 3.4-1.7 7.8 0 8 5 2.9 1 6 4 3 8l-8 5h-6zM24 17v13m-7-8 4 8m10-8-4 8M13 35c3-1 5-1 8 0m6 0c3-1 5-1 8 0"/></svg>
+        <span data-brand></span>
+      </a>
+      <nav aria-label="Puzzles">
+        <button class="nav-button" id="chart-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg><span>Tide Chart</span></button>
+        <a class="nav-button" id="daily-open" href="?daily"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 4v4m8-4v4M4 10h16m-7 4a2.5 2.5 0 1 0 3 3 3.5 3.5 0 0 1-3-3z"/></svg><span>Daily</span></a>
+        <button class="nav-button nav-icon" id="settings-open" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-1 3-3 1-3 3v4l3 3 3 1 1 3h4l1-3 3-1 3-3v-4l-3-3-3-1-1-3z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="level-heading" aria-labelledby="level-title">
+        <div>
+          <p class="eyebrow" id="level-kicker"></p>
+          <h1 id="level-title" tabindex="-1"></h1>
+          <p id="level-intro" class="level-intro"></p>
+        </div>
+        <div class="level-record" aria-label="Level progress">
+          <p class="record-overline">Tide record</p>
+          <div class="record-shells" id="record-shells"></div>
+          <p class="record-text" id="record-text"></p>
+        </div>
+      </section>
+
+      <div class="game-grid">
+        <section class="board-panel" aria-labelledby="board-label">
+          <div class="board-bar">
+            <h2 id="board-label"><span class="led"></span>Rock pools</h2>
+            <p id="board-size"></p>
+          </div>
+          <div class="board-water">
+            <div class="depth-contours" aria-hidden="true"></div>
+            <div id="board" class="board" role="group" aria-label="Rock pool grid" data-phase="0"></div>
+          </div>
+          <div class="board-legend" aria-label="Board markings">
+            <span><i class="legend-current" aria-hidden="true">→</i>Current</span>
+            <span><i class="legend-socket" aria-hidden="true"></i>Socket</span>
+            <span><i class="legend-habitat" aria-hidden="true"></i>Habitat</span>
+          </div>
+        </section>
+
+        <section class="work-panel" aria-label="Puzzle controls">
+          <div class="work-heading">
+            <div><p class="eyebrow">Shore kit</p><h2>Shape the flow</h2></div>
+            <button type="button" class="guide-link" id="guide-open">Field guide <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6"/></svg></button>
+          </div>
+          <p class="tool-instruction" id="tool-instruction">Choose a tool, then place it in a dotted socket.</p>
+          <div class="tools" role="group" aria-label="Placement tools">
+            <button type="button" class="tool" id="tool-stone" aria-pressed="true"><span class="tool-picture"><img src="./assets/kenney/stone.png" aria-hidden="true" alt=""></span><span>Stone</span></button>
+            <button type="button" class="tool" id="tool-channel" aria-pressed="false"><span class="tool-picture"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M6 24v-7c0-5 4-9 9-9h9m-5-5 5 5-5 5M12 24v-6c0-2 2-4 4-4h7"/></svg></span><span>Channel</span></button>
+            <button type="button" class="tool" id="tool-erase" aria-pressed="false"><span class="tool-picture"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="m5 17 9-11a3 3 0 0 1 4 0l7 6a3 3 0 0 1 0 4l-8 9h-6l-6-5a2 2 0 0 1 0-3zm5-5 10 8m-3 5h9"/></svg></span><span>Erase</span></button>
+          </div>
+          <div class="tool-actions">
+            <button class="text-button" type="button" id="undo"><span aria-hidden="true">↶</span> Undo</button>
+            <button class="text-button" type="button" id="hint"><img alt="" aria-hidden="true" src="./assets/kenney/sparkle.png"> Hint</button>
+            <span id="piece-count" class="piece-count"></span>
+          </div>
+          <div class="tide-control">
+            <div class="tide-title"><h3>Tide preview</h3><button type="button" class="text-button rewind" id="rewind" aria-label="Rewind tide">↶ Rewind</button></div>
+            <ol id="phases" aria-label="Tide beats">
+              <li data-step="1"><span aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M2 13c3-4 5 4 8 0s5 4 8 0M10 10V3m-3 3 3-3 3 3"/></svg></span>Flood</li>
+              <li data-step="2"><span aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M2 7c3-4 5 4 8 0s5 4 8 0M2 13c3-4 5 4 8 0s5 4 8 0"/></svg></span>High</li>
+              <li data-step="3"><span aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M2 6c3-4 5 4 8 0s5 4 8 0m-8 4v7m-3-3 3 3 3-3"/></svg></span>Ebb</li>
+            </ol>
+            <div class="tide-actions">
+              <button type="button" class="primary-button" id="tide-play"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="tide-play-icon" d="M5 3 13 8 5 13z"/></svg> <span id="tide-play-label">Watch tide</span></button>
+              <button type="button" class="secondary-button" id="tide-step">Step tide <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="status-strip">
+        <span class="status-mark" aria-hidden="true">≈</span>
+        <p id="status-message" role="status" aria-live="polite"></p>
+        <button type="button" id="previous-level" class="level-link" aria-label="Previous level">←</button>
+        <button type="button" id="browse-next" class="level-link" aria-label="Browse next level">→</button>
+      </div>
+    </main>
+
+    <footer><span data-footer></span><span class="playtest-links">Unlisted playtest · <a href="../../" style="color: inherit">Tiny House Games</a> · <a href="../../privacy/" style="color: inherit">Privacy</a></span><span id="offline-state">Local puzzle</span></footer>
+  </div>
+
+  <dialog id="chart-dialog" aria-labelledby="chart-title">
+    <form method="dialog" class="dialog-close"><button aria-label="Close tide chart">×</button></form>
+    <p class="eyebrow">Campaign</p><h2 id="chart-title">Tide Chart</h2>
+    <p>Explore any stretch of shoreline. Your best score stays with each level.</p>
+    <div id="chart-grid" class="chart-grid"></div>
+  </dialog>
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <form method="dialog" class="dialog-close"><button aria-label="Close field guide">×</button></form>
+    <p class="eyebrow">Field guide</p><h2 id="guide-title">Life between tides</h2>
+    <ul id="species-guide" class="species-guide"></ul>
+    <p>A stone holds creatures in its pool. A channel sends them in the direction marked in the upper-right corner of the socket. Each socket shows a dot for a stone, an arrow for a channel, or both.</p>
+    <p>Place a tool by tapping a socket. With a keyboard, use arrow keys to visit pools and Enter or Space to apply the selected tool.</p>
+  </dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="dialog-close"><button aria-label="Close settings">×</button></form>
+    <p class="eyebrow">Preferences</p><h2 id="settings-title">Settings</h2>
+    <label class="setting-row"><span>Soft sound effects</span><input id="setting-sound" type="checkbox"></label>
+    <label class="setting-row"><span>Reduce motion</span><input id="setting-motion" type="checkbox"></label>
+    <h3>Saved progress</h3>
+    <p id="save-status" role="status"></p>
+    <div class="settings-actions">
+      <button type="button" class="secondary-button" id="save-export">Export save</button>
+      <button type="button" class="secondary-button" id="save-import">Import save</button>
+      <input type="file" id="save-file" accept=".json,application/json" hidden>
+      <button type="button" class="text-button" id="reset-open">Reset progress</button>
+    </div>
+  </dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <p class="eyebrow">Saved progress</p><h2 id="reset-title">Reset your tide record?</h2>
+    <p>This clears all level and daily records and resets settings in this browser, including other open tabs.</p>
+    <div class="settings-actions">
+      <form method="dialog"><button class="secondary-button" autofocus>Cancel</button></form>
+      <button type="button" class="primary-button" id="reset-confirm">Reset progress</button>
+    </div>
+  </dialog>
+  <dialog id="success-dialog" class="success-dialog" aria-labelledby="success-title">
+    <div id="sparkles" aria-hidden="true"></div>
+    <div class="success-content">
+      <form method="dialog" class="dialog-close"><button aria-label="Close completion">×</button></form>
+      <p class="eyebrow">Tide complete</p><h2 id="success-title">Everyone found a home.</h2>
+      <div class="record-shells" id="success-shells"></div>
+      <p id="success-score"></p>
+      <div class="settings-actions">
+        <form method="dialog"><button class="secondary-button">Keep exploring</button></form>
+        <button type="button" class="primary-button" id="next-level">Next pool <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </dialog>
+  <noscript>This puzzle needs JavaScript to simulate the tide.</noscript>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "worker": "90f2b648c7b64e4b2997bf41c40e87834c0861b5f154cf922d967f7ef78a07ab",
+  "files": {
+    "assets/kenney/anemone.png": "59fe272f05e82f437cba3828024404ba59deabdb0024157b101fdfc828f18efa",
+    "assets/kenney/complete.ogg": "b92f4a3d2b860ff3101f972fd921e7a0776528e0306fb296740470a9259cddec",
+    "assets/kenney/crab.png": "dab13269ff2434190fe6277b235f0dcf58eab7b388fdd692ca25edde8a2f8a52",
+    "assets/kenney/placement.ogg": "59a75165b876337c4e21726927f7308c85dceac735c1a10924967be27ed3d160",
+    "assets/kenney/snail.png": "ccd09af5f281e28d06ccd96cf7d702077d5a90d39b3a5e69dd65b012b2c2277d",
+    "assets/kenney/sparkle.png": "83f92bb11d5efd3f0e2f72e69c806681ef3c97be7368f8dee749f0fd014609d9",
+    "assets/kenney/starfish.png": "9fe2b2a4662fb13ee856c7a49a046c9a6fe180fc7b0bcb05439b7bd56faeb274",
+    "assets/kenney/stone.png": "d6fa235277f2c6d7fc522029b988981d6c9728cc8f70879e59896c9baf22b235",
+    "assets/vendor/tsparticles.slim.bundle.min.js": "6ae8e059cdc703997eb8432493660523604cc95093ee400abff03f5cc52bee95",
+    "icons/icon-192.png": "ddd364ceb544b7b8223dde7f885151014e91570603d26ccb02579796c24f6901",
+    "icons/icon-512.png": "28fceaad70df7c623bff6ab5b3271a6b692f991bc2f648bf4e6cec37e95f46d9",
+    "icons/icon.svg": "e0b83559cca5eb678e8fcc6c8a2528facf5aa44a4632c0403d8ab90469976e06",
+    "index.html": "5b1a5030633044d96d27a1f01837f15a7baaa8217e92f7ac07999dd68ed7ffc4",
+    "manifest.webmanifest": "547a53250d905fc594906ced7676c780a3566522eecbf56f7cfa833493c69260",
+    "src/app.mjs": "b1e3483ea96bb2932d46adaaab486acf7d4b6b906be26f6300e7dac527c04087",
+    "src/board-data.mjs": "f42189504bc219ff7a858ddd3026acf9d0eed4fe30b8b1cf4f9987478f208b7a",
+    "src/brand.mjs": "0202e55faea5b01285e50e9d97a9395d722781e68ea5d53aaeba30788d7c892c",
+    "src/campaign.mjs": "c7efaed374c838d1982a0622d68a9685922109f59c8d7db50ed05b2abdc4554a",
+    "src/generator.mjs": "74c81bcf9e01ea9402f69e39f7e8ffb036c80971e87b2d232662187cc2e1e843",
+    "src/levels.mjs": "70fd52f8ea773c1782e74453c053df9aa296743d8a4833037fbc39ccfc1e8271",
+    "src/rules.mjs": "4a211ad270f90edfdde34966d00b7030c97af1512eaced2ccdfcf53adaa85d66",
+    "src/saves.mjs": "5bd1a6616cf98a41cfc0ec56cd044bd8dcad3bba0ae2b777ff44c25ec880cd90",
+    "src/solver.mjs": "84c89e579ed64300e135f38d2a38509bc34f0d6ed4a59cde7403ad0f8b2f7555",
+    "styles.css": "147a21c298cb8645f5cd7434115a705df566fdad8afb6b32e14d8798d28e6cb0"
+  }
+}

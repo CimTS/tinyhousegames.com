@@ -1,0 +1,27 @@
+:root[data-theme="christmas"] {
+  --bg: #0a1a14;
+  --panel: #0f231b;
+  --panel2: #142e22;
+  --line: #2a4a3a;
+  --cyan: #4ade80;
+  --pink: #dc2626;
+  --gold: #fbbf24;
+  --green: #22c55e;
+}
+
+:root[data-theme="christmas"] .brand-mark {
+  color: #fbbf24;
+  text-shadow: 0 0 8px #fbbf24;
+}
+
+:root[data-theme="christmas"] #plinko-canvas {
+  border-color: #2a4a3a;
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="christmas"] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

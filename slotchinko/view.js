@@ -47,7 +47,7 @@
     render(game) {
       const s = game.state;
       this.game = game;
-      $("round-value").textContent = `${s.round}/${BALANCE.FINAL_BLIND}`;
+      $("round-value").textContent = s.endless ? `${s.round}/∞` : `${s.round}/${BALANCE.FINAL_BLIND}`;
       $("score-value").textContent = s.score.toLocaleString("en-US");
       $("target-value").textContent = s.target.toLocaleString("en-US");
       // coin.js draws the ¢ as the coin

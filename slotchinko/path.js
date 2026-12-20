@@ -250,7 +250,7 @@
     /* A random unlocked Chip of a rarity the player can still own, added for free. */
     _freeChip(rarity, rnd) {
       const s = this.state;
-      if (s.chips.length >= D.BALANCE.MAX_CHIPS) return null;
+      if (s.chips.length >= this.maxChips()) return null;
       const pool = D.CHIP_CATALOG.filter(
         c => c.rarity === rarity && !(s.locked || []).includes(c.id) && this._canOwn(c)
       );

@@ -153,7 +153,7 @@
       this._mirrors(totals, chips);
       // Minimalist: every empty Chip slot adds to the score.
       if (totals.emptySlot)
-        totals.scoreMult *= 1 + totals.emptySlot * Math.max(0, BALANCE.MAX_CHIPS - this.state.chips.length);
+        totals.scoreMult *= 1 + totals.emptySlot * Math.max(0, this.maxChips() - this.state.chips.length);
       // Each family step reached adds its effect, and counts as one set (bosses and trophies count sets).
       totals.sets = familySets(this.state.chips);
       totals.synergies = [];

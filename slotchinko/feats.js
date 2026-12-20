@@ -29,6 +29,8 @@
     },
     /* Earns one square, once per run. The save decides whether it is new. */
     _feat(card, key) {
+      // Endless runs earn no standard Collection/Bingo feats; future Endless feats branch here.
+      if (this.state?.endless) return;
       const s = this.state,
         id = `${card}:${key}`;
       this._ft();
@@ -39,6 +41,8 @@
     },
     /* Counts something the save adds up across runs (Lucky Streak, Lou's Regular). */
     _tally(key) {
+      // Endless runs earn no standard tallies; future Endless tallies branch here.
+      if (this.state?.endless) return;
       this.view?.tally?.(key);
     },
     /* A blind begins (nextRound, and the first blind of a run). */

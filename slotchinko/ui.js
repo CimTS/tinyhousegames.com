@@ -161,7 +161,8 @@
         ng: opts.ng ?? 0,
         deckId: opts.deckId ?? "house",
         locked: prefs.locked(),
-        daily: opts.daily ?? null
+        daily: opts.daily ?? null,
+        endless: opts.endless ?? false
       });
       if (prefs.coachOn()) game.dealTutorialHand();
       overlays.hide();
@@ -193,7 +194,8 @@
     // NEW RUN: straight in until decks unlock, then the deck select.
     const hasChoice = () =>
       prefs.ngTop() > 0 || window.SlotchinkoData.DECKS.some(k => k.id !== "house" && prefs.deckOpen(k.id));
-    $("play-button").addEventListener("click", () => (hasChoice() ? overlays.showDecks() : newRun()));
+    $("endless-button")?.addEventListener("click", () => overlays.showDecks({ endless: true }));
+    $("play-button").addEventListener("click", () => (hasChoice() ? overlays.showDecks({ endless: false }) : newRun()));
     // TUTORIAL: a fresh run on the House Deck with Lou's tips on, whoever is playing.
     $("title-tutorial").addEventListener("click", () => {
       prefs.coachStart();
@@ -278,7 +280,7 @@
       overlays.showDecks();
     });
     $("deck-start").addEventListener("click", () =>
-      newRun({ ng: overlays.ngPick || 0, deckId: overlays.deckPick || "house" })
+      newRun({ ng: overlays.ngPick || 0, deckId: overlays.deckPick || "house", endless: !!overlays.endlessPick })
     );
     $("deck-back").addEventListener("click", () => overlays.showTitle());
     $("ng-button").addEventListener("click", () => {
@@ -289,7 +291,7 @@
     $("deck-button").addEventListener("click", () => {
       overlays.ngPick = game.state.ng || 0;
       overlays.deckPick = game.state.deckId || "house";
-      overlays.showDecks();
+      overlays.showDecks({ endless: !!game.state.endless });
     });
     // Clear save data (settings panel), with a confirm step.
     const confirmBox = $("clear-confirm");
@@ -334,7 +336,7 @@
     });
     $("howto-close").addEventListener("click", () => overlays.closeHowTo());
     $("restart-button").addEventListener("click", () =>
-      newRun({ ng: game.state.ng || 0, deckId: game.state.deckId || "house" })
+      newRun({ ng: game.state.ng || 0, deckId: game.state.deckId || "house", endless: !!game.state.endless })
     );
     $("pause-resume").addEventListener("click", () => overlays.hide());
     $("motion-toggle").addEventListener("change", e => prefs.setReduced(e.target.checked));

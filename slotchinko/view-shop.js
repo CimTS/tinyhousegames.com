@@ -1,7 +1,6 @@
 /* Slotchinko shop and loadout markup. */
 (() => {
   "use strict";
-  const { BALANCE } = window.SlotchinkoData;
   const Icons = window.SlotchinkoIcons;
   const $ = id => document.getElementById(id);
   const P = window.GameView.prototype;
@@ -51,6 +50,7 @@
       s.consumables.map(c => c.instanceId),
       s.phase,
       s.won,
+      s.endless,
       this.chipOpen || ""
     ]);
     if (!this.changed("inv", sig)) return;
@@ -60,7 +60,7 @@
     // Whole-run buffs sit in the row too but take no Chip slot, so they are counted apart.
     const buffs = (s.runBuffs || []).length;
     $("loadout-count").textContent =
-      `${s.chips.length}/${window.SlotchinkoData.BALANCE.MAX_CHIPS}${buffs ? ` · ${buffs} BUFF${buffs === 1 ? "" : "S"}` : ""}`;
+      `${s.chips.length}/${this.game.maxChips()}${buffs ? ` · ${buffs} BUFF${buffs === 1 ? "" : "S"}` : ""}`;
     (s.runBuffs || []).forEach(c => stacks.set(c.id, { chip: c, n: 1 }));
     // One icon tile per Chip or buff; tapping it opens the detail box under the row.
     const chipTile = ({ chip: c, n }) => {
@@ -154,6 +154,7 @@
           s.chips.length,
           s.consumables.length,
           s.shopRerolls,
+          s.endless,
           this.shopTab
         ])
       : `closed:${s.phase}`;
@@ -188,7 +189,7 @@
       .map(section)
       .join("");
     const nextBlind = `Next: blind ${s.round + 1}${s.path?.boss ? " · BOSS" : ""}`;
-    const chipCount = `${s.chips.length}/${BALANCE.MAX_CHIPS}`;
+    const chipCount = `${s.chips.length}/${this.game.maxChips()}`;
     const bagCount = `${s.consumables.length}/${this.game._bagMax()}`;
     const tabs = [{ tab: "all", label: "ALL", n: inventory.length }, ...SECTIONS.map(x => ({ ...x, n: count(x.tab) }))];
     const tabButton = t =>

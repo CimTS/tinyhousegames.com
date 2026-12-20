@@ -56,16 +56,20 @@
       const n = this.state?.ng || 0;
       return window.SlotchinkoData.NG.MODS.slice(0, n).some(m => m.id === id);
     }
+    maxChips() {
+      return this.state?.endless ? BALANCE.MAX_CHIPS * 2 : BALANCE.MAX_CHIPS;
+    }
     /* Blind target with the New Game+ raise. */
     _target(round) {
+      const mult =
+        (1 + window.SlotchinkoData.NG.TARGET_STEP * (this.state?.ng || 0)) *
+        (this._ngHas("high-stakes") ? window.SlotchinkoData.NG.HIGH_STAKES : 1);
+      if (this.state?.endless && round > BALANCE.FINAL_BLIND) {
+        const last = BALANCE.BLIND_TARGETS[BALANCE.FINAL_BLIND - 1];
+        return Math.round(last * Math.pow(1.45, round - BALANCE.FINAL_BLIND) * mult);
+      }
       const t = BALANCE.BLIND_TARGETS[round - 1];
-      return t == null
-        ? 0
-        : Math.round(
-            t *
-              (1 + window.SlotchinkoData.NG.TARGET_STEP * (this.state?.ng || 0)) *
-              (this._ngHas("high-stakes") ? window.SlotchinkoData.NG.HIGH_STAKES : 1)
-          );
+      return t == null ? 0 : Math.round(t * mult);
     }
 
     newRun(
@@ -74,13 +78,16 @@
         ng = this.state?.ng || 0,
         deckId = this.state?.deckId || "house",
         locked = this.state?.locked || defaultLocked(),
-        daily = null
+        daily = null,
+        endless = false
       } = {}
     ) {
       this.rng.reset(seed);
       this.timers = [];
       this.state = {
         daily,
+        endless: !!endless,
+        mode: daily ? "daily" : endless ? "endless" : "standard",
         phase: "slot",
         round: 1,
         score: 0,
@@ -1094,7 +1101,7 @@
           if (this._bossDef() && s.handsLeft > 1) st.bossSpare = (st.bossSpare || 0) + 1;
         }
         this._bossBeaten();
-        if (s.round >= BALANCE.FINAL_BLIND) {
+        if (s.round >= BALANCE.FINAL_BLIND && !s.endless) {
           s.victory = true;
           s.shopInventory = [];
           this.toast("FINAL BLIND BEATEN");
@@ -1182,6 +1189,17 @@
     window.SlotchinkoBossRules,
     window.SlotchinkoFeats
   );
+  // Endless: bosses cycle past FINAL_BLIND every 4th blind.
+  const _bossFor = SlotchinkoGame.prototype._bossFor;
+  if (typeof _bossFor === "function")
+    SlotchinkoGame.prototype._bossFor = function (round) {
+      if (this.state?.endless && round > BALANCE.FINAL_BLIND && round % 4 === 0)
+        return (
+          _bossFor.call(this, BALANCE.FINAL_BLIND) ||
+          _bossFor.call(this, round % BALANCE.FINAL_BLIND || BALANCE.FINAL_BLIND)
+        );
+      return _bossFor.call(this, round);
+    };
   window.SlotchinkoGame = SlotchinkoGame;
   window.SlotchinkoShop = {
     CHIP_CATALOG: window.SlotchinkoData.CHIP_CATALOG,

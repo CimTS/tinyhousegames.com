@@ -102,8 +102,8 @@
       if (!item || s.coins < item.cost) return;
       if (item.kind !== "consumable" && !this._canOwn(item)) return;
       if (item.kind === "chip") {
-        if (s.chips.length >= BALANCE.MAX_CHIPS) {
-          this.toast(`CHIP SLOTS FULL · ${BALANCE.MAX_CHIPS} MAX`);
+        if (s.chips.length >= this.maxChips()) {
+          this.toast(`CHIP SLOTS FULL · ${this.maxChips()} MAX`);
           return;
         }
         s.chips.push({ ...item, instanceId: `owned-${item.instanceId}` });
@@ -240,7 +240,7 @@
       if (item.action === "onhouse") {
         const top = [...this._effects().sets].sort((a, b) => b.count - a.count)[0]?.family.id,
           pool = CHIP_CATALOG.filter(d => d.family === top && !(s.locked || []).includes(d.id) && this._canOwn(d));
-        if (!pool.length || s.chips.length >= BALANCE.MAX_CHIPS) {
+        if (!pool.length || s.chips.length >= this.maxChips()) {
           this.toast(
             !top ? "OWN A CHIP FIRST" : pool.length ? "NO ROOM FOR ANOTHER CHIP" : "NOTHING LEFT TO GIVE IN THAT FAMILY"
           );
@@ -272,7 +272,7 @@
       // Carbon Copy: the newest common Chip with room for another copy. Kept if there is none.
       if (item.action === "copy") {
         const from = [...s.chips].reverse().find(c => c.rarity === "common" && this._canOwn(c));
-        if (!from || s.chips.length >= BALANCE.MAX_CHIPS) {
+        if (!from || s.chips.length >= this.maxChips()) {
           this.toast(from ? "NO ROOM FOR ANOTHER CHIP" : "NO COMMON CHIP HAS ROOM FOR A COPY");
           return;
         }

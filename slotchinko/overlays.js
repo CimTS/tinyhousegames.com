@@ -44,7 +44,16 @@
   const SAVE_VERSION = 2,
     // what a cleared save keeps: how the player likes the game set up, and that they have done the tutorial
     KEPT = ["motion", "tips", "vibration", "coached", "tipsSeen"];
-  const FRESH = () => ({ v: SAVE_VERSION, best: 0, bestRound: 0, wins: 0, found: [], deckBest: {}, setsFound: [] });
+  const FRESH = () => ({
+    v: SAVE_VERSION,
+    best: 0,
+    bestRound: 0,
+    wins: 0,
+    found: [],
+    deckBest: {},
+    setsFound: [],
+    endless: { bestScore: 0, bestRound: 0, runs: 0, unlocked: [], feats: [] }
+  });
   class Prefs {
     constructor() {
       const saved = read(),
@@ -52,6 +61,9 @@
       // A save from before SAVE_VERSION starts over: progress goes, settings stay, and Lou says so once (showTitle).
       const kept = Object.fromEntries(KEPT.filter(k => k in saved).map(k => [k, saved[k]]));
       this.data = old ? { ...FRESH(), ...kept, wiped: true } : { ...FRESH(), ...saved };
+      if (!this.data.endless || typeof this.data.endless !== "object" || Array.isArray(this.data.endless))
+        this.data.endless = { bestScore: 0, bestRound: 0, runs: 0, unlocked: [], feats: [] };
+      else this.data.endless = { bestScore: 0, bestRound: 0, runs: 0, unlocked: [], feats: [], ...this.data.endless };
       this.data.v = SAVE_VERSION;
       if (old) {
         try {
@@ -252,8 +264,18 @@
     }
     /* Records a finished run: best score, wins, Ascension, sets found and new unlocks. */
     recordRun(s, game) {
-      const d = this.data,
-        isBest = s.total > d.best;
+      const d = this.data;
+      if (s.endless) {
+        // Endless runs update only the per-mode bucket; no standard best/wins/Ascension/unlocks/Bingo.
+        const e = (d.endless = { bestScore: 0, bestRound: 0, runs: 0, unlocked: [], feats: [], ...(d.endless || {}) });
+        const isBest = s.total > e.bestScore;
+        if (isBest) e.bestScore = s.total;
+        e.bestRound = Math.max(e.bestRound, s.victory ? s.round : s.round - 1);
+        e.runs++;
+        write(d);
+        return { isBest, fresh: [], ascended: false, deckId: s.deckId || "house", bingo: [] };
+      }
+      const isBest = s.total > d.best;
       if (isBest) d.best = s.total;
       d.bestRound = Math.max(d.bestRound, s.victory ? s.round : s.round - 1);
       let ascended = false;
@@ -332,8 +354,9 @@
         c.hidden = !saved;
         if (saved) {
           const st = saved.state;
-          $("continue-detail").textContent =
-            `BLIND ${st.round}/${window.SlotchinkoData.BALANCE.FINAL_BLIND} · ${num(st.total || 0)} PTS${st.ng ? ` · ASC ${st.ng}` : ""}`;
+          $("continue-detail").textContent = st.endless
+            ? `ENDLESS BLIND ${st.round} of ∞ · ${num(st.total || 0)} PTS${st.ng ? ` · ASC ${st.ng}` : ""}`
+            : `BLIND ${st.round}/${window.SlotchinkoData.BALANCE.FINAL_BLIND} · ${num(st.total || 0)} PTS${st.ng ? ` · ASC ${st.ng}` : ""}`;
         }
       }
       $("play-button").setAttribute("data-focus", "");
@@ -405,7 +428,8 @@
       if (!this.open) this.show("pause-screen");
     }
     /* Deck select and Ascension level. Locked decks show the milestone that opens them. */
-    showDecks() {
+    showDecks(opts) {
+      if (opts && "endless" in opts) this.endlessPick = !!opts.endless;
       const d = this.prefs.data,
         D = window.SlotchinkoData;
       if (this.deckPick == null || !this.prefs.deckOpen(this.deckPick)) this.deckPick = "house";
@@ -449,6 +473,7 @@
       $("ng-up").disabled = n >= top;
       const found = D.DECKS.filter(k => this.prefs.deckOpen(k.id)).length;
       $("deck-count").textContent = `${found}/${D.DECKS.length} OPEN`;
+      $("deck-start").textContent = this.endlessPick ? "START ENDLESS" : "START RUN";
       this.show("deck-screen");
     }
     /* Loadout sheet: every Chip you own with what it does and its Sell button, then run-long buffs and active sets.
@@ -666,7 +691,9 @@
       // The Remix: the next blind's board is the player's to choose, one step at a time.
       $("path-remix").hidden = !remix;
       if (remix) $("path-remix").innerHTML = `<b>THE REMIX</b><span>Board: ${names[remix]}</span><i>CHANGE ›</i>`;
-      $("path-sub").textContent = `Blind ${next} of ${D.BALANCE.FINAL_BLIND}${board}`;
+      $("path-sub").textContent = s.endless
+        ? `Blind ${next} · ∞${board}`
+        : `Blind ${next} of ${D.BALANCE.FINAL_BLIND}${board}`;
       window.SlotchinkoBossView.pathPreview(game);
       $("path-boss-label").hidden = $("path-boss").hidden;
       // A boss that can be rushed from here says so: its box opens the offer.
@@ -861,7 +888,8 @@
         played = build ? ` · ${build.name.toUpperCase()}${build.tier ? ` (${build.tier})` : ""}` : "";
       const worn = this.prefs.title(),
         prefix = `${worn ? `“${worn.toUpperCase()}” · ` : ""}${s.daily ? `DAILY ${s.daily} · ` : ""}`;
-      $("end-ng").textContent = `${prefix}${deck.name.toUpperCase()}${s.ng ? ` · ASCENSION ${s.ng}` : ""}${played}`;
+      $("end-ng").textContent =
+        `${prefix}${s.endless ? "ENDLESS · " : ""}${deck.name.toUpperCase()}${s.ng ? ` · ASCENSION ${s.ng}` : ""}${played}`;
       this.unlockInfo = this._unlockInfo(rec, d);
       const chip = (u, i) => {
         const face = `<span>${u.icon}</span>${u.name}`;
@@ -887,8 +915,8 @@
           : "Every blind cleared. The table is yours."
         : `Blind ${s.round} wanted ${num(s.target)}. You had ${num(s.score)}.`;
       $("end-score").textContent = num(s.total);
-      $("end-blinds").textContent = `${cleared}/${D.BALANCE.FINAL_BLIND}`;
-      $("end-best").textContent = num(d.best);
+      $("end-blinds").textContent = s.endless ? `${cleared}/∞` : `${cleared}/${D.BALANCE.FINAL_BLIND}`;
+      $("end-best").textContent = num(s.endless ? d.endless.bestScore : d.best);
       $("end-new-best").hidden = !best;
       $("end-seed").textContent = `SEED ${game.rng.seed}`;
       window.SlotchinkoBossView.endScreen(s, game);
@@ -903,8 +931,8 @@
           ? `✦ SLOTCHINKO · DAILY ${s.daily}`
           : `✦ SLOTCHINKO · ${deck.name.toUpperCase()}${s.ng ? ` · ASC ${s.ng}` : ""}`,
         status = s.victory
-          ? `🏆 VICTORY · ${cleared}/${D.BALANCE.FINAL_BLIND} Blinds`
-          : `🎰 RUN OVER · Blind ${s.round}/${D.BALANCE.FINAL_BLIND}`,
+          ? `🏆 VICTORY · ${cleared}/${s.endless ? "∞" : D.BALANCE.FINAL_BLIND} Blinds`
+          : `🎰 RUN OVER · Blind ${s.round}/${s.endless ? "∞" : D.BALANCE.FINAL_BLIND}`,
         chip = sum.topChip ? `${sum.topChip.name}${sum.topChip.times ? ` ×${sum.topChip.times}` : ""}` : "—",
         tail = [
           build ? `Build: ${build.name.toUpperCase()}${build.tier ? ` (${build.tier})` : ""}` : "",

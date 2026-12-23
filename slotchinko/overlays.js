@@ -52,6 +52,8 @@
     found: [],
     deckBest: {},
     setsFound: [],
+    buildWins: {},
+    hybridWins: 0,
     endless: { bestScore: 0, bestRound: 0, runs: 0, unlocked: [], feats: [] }
   });
   class Prefs {
@@ -64,6 +66,9 @@
       if (!this.data.endless || typeof this.data.endless !== "object" || Array.isArray(this.data.endless))
         this.data.endless = { bestScore: 0, bestRound: 0, runs: 0, unlocked: [], feats: [] };
       else this.data.endless = { bestScore: 0, bestRound: 0, runs: 0, unlocked: [], feats: [], ...this.data.endless };
+      if (!this.data.buildWins || typeof this.data.buildWins !== "object" || Array.isArray(this.data.buildWins))
+        this.data.buildWins = {};
+      if (!Number.isFinite(this.data.hybridWins) || this.data.hybridWins < 0) this.data.hybridWins = 0;
       this.data.v = SAVE_VERSION;
       if (old) {
         try {
@@ -285,6 +290,21 @@
           before = this.ngOpen(deck);
         d.deckBest[deck] = Math.max(d.deckBest[deck] ?? -1, s.ng || 0);
         ascended = this.ngOpen(deck) > before;
+        const hasRunId = typeof s.runId === "string" && s.runId.length > 0;
+        if (!s.buildWinsRecorded && !(hasRunId && d.lastBuildRunId === s.runId)) {
+          s.buildWinsRecorded = true;
+          if (hasRunId) d.lastBuildRunId = s.runId;
+          const chips = Array.isArray(s.chips) ? s.chips : Array.isArray(game?.state?.chips) ? game.state.chips : [];
+          const counts = {};
+          for (const c of chips) {
+            if (c && typeof c.family === "string" && c.family.length > 0)
+              counts[c.family] = (counts[c.family] || 0) + 1;
+          }
+          const families = Object.keys(counts);
+          for (const f of families) d.buildWins[f] = (d.buildWins[f] || 0) + 1;
+          const top = Math.max(0, ...families.map(f => counts[f]));
+          if (families.filter(f => counts[f] === top).length >= 2) d.hybridWins++;
+        }
       }
       const fresh = game ? game.newUnlocks(d.found) : [];
       d.found.push(...fresh);
@@ -516,7 +536,8 @@
         };
       const sets = game._effects().sets.map(setRow).join(""),
         build = game.build();
-      $("loadout-sheet-count").textContent = `${s.chips.length}/${B.MAX_CHIPS} CHIPS · ${s.coins}¢`;
+      $("loadout-sheet-count").textContent =
+        `${s.chips.length}/${typeof game.maxChips === "function" ? game.maxChips() : B.MAX_CHIPS} CHIPS · ${s.coins}¢`;
       const chipList = stacks.size
         ? `<ul class="col-grid">${[...stacks.values()].map(row).join("")}</ul>`
         : `<p class="loadout-empty">No Chips yet. Buy them in the shop after a blind.</p>`;

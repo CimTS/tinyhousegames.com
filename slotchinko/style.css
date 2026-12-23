@@ -47,7 +47,7 @@ footer{display:flex;justify-content:space-between;color:#53617b;font-size:7px;le
 /* Balatro-inspired shop, rarity frames, loadout and consumables */
 .inventory-panel{padding:10px}
 .owned-chips{display:flex;flex-wrap:wrap;gap:5px;min-height:24px}
-.owned-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 7px;border:1px solid #3a4965;border-radius:5px;background:#192338;font-size:8px;line-height:1.2}
+.owned-chip{display:inline-flex;align-items:center;gap:4px;min-width:44px;min-height:44px;padding:5px 7px;border:1px solid #3a4965;border-radius:5px;background:#192338;font-size:11px;line-height:1.2}
 .empty-inventory{color:var(--muted);font-size:8px;line-height:1.5}
 .synergy-line{margin-top:7px;padding:6px 8px;border-radius:5px;background:#0b2226;border:1px solid #1b5554;color:var(--cyan);font-size:8px;line-height:1.4}
 .consumable-row{margin-top:9px;padding-top:8px;border-top:1px solid #27334a}
@@ -101,10 +101,11 @@ footer{display:flex;justify-content:space-between;color:#53617b;font-size:7px;le
 .market-title>b{font:900 19px/1 'Barlow Condensed',sans-serif;letter-spacing:1.4px;color:#ffe078}
 .market-title>b i{font-style:normal;color:var(--cyan);font-size:13px}
 .market-title>small{font-size:7px;color:#8493b2;letter-spacing:.2px}
-.reroll-button{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-items:center;column-gap:5px;min-width:78px;padding:8px 10px;border:1px solid #586985;border-radius:7px;background:linear-gradient(180deg,#293651,#1b263b);box-shadow:0 3px 0 #0b111d;color:#eaf1ff;touch-action:manipulation}
+#speed-button{min-width:44px;min-height:44px;padding:8px 10px;font-size:11px}
+.reroll-button{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-items:center;column-gap:5px;min-width:44px;min-height:44px;padding:8px 10px;border:1px solid #586985;border-radius:7px;background:linear-gradient(180deg,#293651,#1b263b);box-shadow:0 3px 0 #0b111d;color:#eaf1ff;font-size:11px;touch-action:manipulation}
 .reroll-button>span{grid-row:1/3;font-size:17px;color:var(--cyan)}
-.reroll-button>b{font:800 9px 'Barlow Condensed',sans-serif;letter-spacing:.8px}
-.reroll-button>small{font-size:8px;color:var(--gold);text-align:left}
+.reroll-button>b{font:800 11px 'Barlow Condensed',sans-serif;letter-spacing:.8px}
+.reroll-button>small{font-size:11px;color:var(--gold);text-align:left}
 .reroll-button:active{transform:translateY(2px);box-shadow:0 1px 0 #0b111d}
 .shop-stockline{display:flex;justify-content:space-between;align-items:center;padding:1px 2px 3px;color:#7889a9;font-size:7px;letter-spacing:.65px}
 .shop-stockline>span:first-child{color:#aab8d2}
@@ -134,7 +135,7 @@ footer{display:flex;justify-content:space-between;color:#53617b;font-size:7px;le
 .shop-item p{margin:4px 0 0;min-height:31px;color:#a9b7d1;font-size:8px;line-height:1.5;max-width:36ch}
 .item-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:5px;margin-top:2px;padding-top:7px;border-top:1px solid #ffffff12}
 .item-kind{font-size:6px;letter-spacing:.9px;color:#71819f}
-.buy-chip{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #29d8c7;border-radius:6px;background:linear-gradient(180deg,#0d3a3b,#102b32);color:#63ffec;font-size:7px;font-weight:700;letter-spacing:.65px;box-shadow:0 2px 0 #061c20;touch-action:manipulation}
+.buy-chip{display:flex;align-items:center;gap:7px;min-width:44px;min-height:44px;padding:7px 9px;border:1px solid #29d8c7;border-radius:6px;background:linear-gradient(180deg,#0d3a3b,#102b32);color:#63ffec;font-size:11px;font-weight:700;letter-spacing:.65px;box-shadow:0 2px 0 #061c20;touch-action:manipulation}
 .buy-chip b{font:800 11px 'Barlow Condensed',sans-serif;color:#fff}
 .buy-chip:active{transform:translateY(2px);box-shadow:none}
 .buy-chip:disabled{border-color:#566078;background:#252d3e;color:#8793a9;box-shadow:none;opacity:.5}

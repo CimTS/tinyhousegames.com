@@ -16,7 +16,8 @@
 
   /* ---- Hand: cards, hand, Draw and Drop, your Chips. The board waits for the next stage. ---- */
   body[data-stage="hand"] #plinko-section,body[data-stage="hand"] #shop-ui{display:none}
-  .owned-chip{min-width:40px;min-height:40px;padding:4px 6px}
+  .owned-chip{min-width:44px;min-height:44px;padding:4px 6px;font-size:11px}
+  #speed-button,.reroll-button{min-width:44px;min-height:44px;font-size:11px}
   .owned-chips{gap:4px}
   .inventory-panel{padding:9px 10px}
   .inventory-panel .section-heading{margin-bottom:6px}
@@ -92,7 +93,7 @@
   body[data-stage="aim"] #hand-management,body[data-stage="drop"] #hand-management{padding:3px 10px}
   body[data-stage="aim"] .board-footer,body[data-stage="drop"] .board-footer{display:none}
   body[data-stage="aim"] .phase-banner p,body[data-stage="drop"] .phase-banner p{display:none}
-  body[data-stage="aim"] #plinko-canvas,body[data-stage="drop"] #plinko-canvas{max-width:calc(46dvh*340/270)}
+  body[data-stage="aim"] #plinko-canvas,body[data-stage="drop"] #plinko-canvas{max-width:calc(34dvh*340/270)}
 }
 /* A phone on its side: the board and the hand sit side by side while you aim and drop. */
 @media(max-height:599px) and (max-width:999px) and (orientation:landscape){
@@ -110,4 +111,5 @@
   body.boss-fight[data-stage="aim"] .boss-panel,body.boss-fight[data-stage="drop"] .boss-panel{display:none}
   body.boss-fight[data-stage="aim"] .phase-banner,body.boss-fight[data-stage="drop"] .phase-banner{display:block}
   .shop-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  body[data-stage="shop"] .shop-next{position:static;box-shadow:none}
 }

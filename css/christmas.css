@@ -1,0 +1,41 @@
+/* Christmas season theme, scoped to html[data-season="christmas"] */
+html[data-season="christmas"] {
+  background: linear-gradient(135deg, #0b2e22, #123f2e 45%, #4a1f24 75%, #2a1a12);
+  color: #f6f0e4;
+}
+html[data-season="christmas"] body { color: #f6f0e4; }
+html[data-season="christmas"] h2 { color: #ffd9a8; }
+html[data-season="christmas"] .no-gl body::before {
+  background: radial-gradient(40% 22% at 30% 40%, rgba(20, 120, 80, .45), transparent 70%), radial-gradient(35% 20% at 70% 55%, rgba(160, 40, 50, .4), transparent 70%), radial-gradient(45% 18% at 50% 72%, rgba(255, 180, 90, .3), transparent 70%);
+  pointer-events: none;
+}
+html[data-season="christmas"] nav {
+  background: linear-gradient(#7a4b2d, #5a3520), radial-gradient(circle at 8% 100%, rgba(255, 217, 168, .95) 0 3px, transparent 4px), radial-gradient(circle at 22% 100%, rgba(255, 120, 130, .95) 0 3px, transparent 4px), radial-gradient(circle at 38% 100%, rgba(255, 217, 168, .95) 0 3px, transparent 4px), radial-gradient(circle at 54% 100%, rgba(120, 220, 160, .95) 0 3px, transparent 4px), radial-gradient(circle at 70% 100%, rgba(255, 217, 168, .95) 0 3px, transparent 4px), radial-gradient(circle at 86% 100%, rgba(255, 120, 130, .95) 0 3px, transparent 4px), radial-gradient(circle at 96% 100%, rgba(255, 217, 168, .95) 0 3px, transparent 4px);
+  background-size: auto, 16% 12px, 16% 12px, 16% 12px, 16% 12px, 16% 12px, 16% 12px, 16% 12px;
+  background-repeat: no-repeat;
+  background-position: 0 0, 0 100%, 0 100%, 0 100%, 0 100%, 0 100%, 0 100%, 0 100%;
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, .75), inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -10px 12px rgba(255, 217, 168, .25), 0 0 18px rgba(255, 180, 90, .35), 0 4px 10px rgba(0, 0, 0, .45);
+  animation: christmas-twinkle 2.4s ease-in-out infinite alternate;
+  pointer-events: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+html[data-season="christmas"] nav::before,
+html[data-season="christmas"] nav::after { pointer-events: none; }
+html[data-season="christmas"] .glass,
+html[data-season="christmas"] .game-card {
+  border: 1.5px solid rgba(255, 217, 168, .65);
+  box-shadow: inset 0 0 0 1px rgba(20, 120, 80, .35), 0 0 14px rgba(255, 217, 168, .18);
+}
+html[data-season="christmas"] .pill:hover {
+  color: #ffd9a8;
+  box-shadow: 0 0 14px rgba(255, 180, 90, .8), 0 0 28px rgba(255, 140, 60, .45);
+}
+@keyframes christmas-twinkle {
+  from { box-shadow: inset 0 4px 0 rgba(255, 255, 255, .75), inset 0 -10px 12px rgba(255, 217, 168, .2), 0 0 10px rgba(255, 180, 90, .25), 0 4px 10px rgba(0, 0, 0, .45); }
+  to { box-shadow: inset 0 4px 0 rgba(255, 255, 255, .9), inset 0 -10px 12px rgba(255, 217, 168, .4), 0 0 24px rgba(255, 180, 90, .6), 0 4px 10px rgba(0, 0, 0, .45); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="christmas"] nav { animation: none; }
+  html[data-season="christmas"] .no-gl body::before { animation: none; }
+}

@@ -644,10 +644,14 @@
       const tiers = D.BALANCE.SET_TIERS,
         label = (f, i) => `${f.name.toUpperCase()} ${tiers[i]}`,
         reached = f => tiers.filter((_, i) => (d.setsFound || []).includes(label(f, i))).length;
+      const winsWord = n => (n === 1 ? "win" : "wins"),
+        hybrid = d.hybridWins || 0;
       const sets = D.FAMILIES.map(f => {
         const n = reached(f),
-          best = n ? `Reached ${tiers[n - 1]}` : "Not found yet";
-        return `<li class="${n ? "is-found" : ""}"><b>${Icons.family(f)} ${f.build}</b><small>${f.name} · ${best}</small></li>`;
+          best = n ? `Reached ${tiers[n - 1]}` : "Not found yet",
+          wins = d.buildWins?.[f.id] || 0;
+        const line = `${f.name} · ${best} · ${wins} ${winsWord(wins)}`;
+        return `<li class="${n ? "is-found" : ""}"><b>${Icons.family(f)} ${f.build}</b><small>${line}</small></li>`;
       }).join("");
       const decks = D.DECKS.map(k => {
         return lockable("", { ...k, icon: Icons.deck(k) }, this.prefs.deckOpen(k.id));
@@ -656,7 +660,9 @@
         setsTotal = D.FAMILIES.length * tiers.length;
       $("collection-count").textContent = `${openCount}/${all.length} ITEMS · ${setsFound}/${setsTotal} SETS`;
       $("collection-body").innerHTML = `<p class="col-lead">${COL_LEAD}</p>
-        <section class="col-family"><h3><span>✦</span>Builds</h3><ul class="col-sets">${sets}</ul></section>
+        <section class="col-family"><h3><span>✦</span>Builds</h3>
+        <p class="col-hybrid">${hybrid} hybrid ${winsWord(hybrid)}</p>
+        <ul class="col-sets">${sets}</ul>
         ${fams}${other}
         <section class="col-family"><h3><span>♠</span>Decks</h3><ul class="col-grid">${decks}</ul></section>`;
       $("collection-body").scrollTop = 0;

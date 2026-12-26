@@ -52,6 +52,15 @@
   .overlay-card{flex-shrink:0}
   .howto-card{width:min(100%,640px)}
   .deck-card-wrap{width:min(100%,640px)}
+  /* Short desktop viewports (720p): the endless picker must show START and BACK without scrolling. */
+  @media(max-height:799px){
+    .deck-card-wrap{max-height:calc(100dvh - 20px);padding:10px 14px;overflow-y:auto}
+    .deck-list{grid-template-columns:repeat(4,1fr);gap:8px}
+    .deck-card{padding:8px;min-height:0}
+    .deck-card-wrap .sheet-head{margin-bottom:6px}
+    .deck-card-wrap .ng-picker{margin:6px 0}
+    .deck-card-wrap .overlay-button{height:44px;margin-top:6px}
+  }
   .deck-list{grid-template-columns:repeat(3,1fr)}
   .deck-card:not(.is-deed):nth-child(odd):has(+ .is-deed){grid-column:auto}
   .collection-card{width:min(100%,960px);max-height:calc((100dvh - 32px)/var(--ui))}

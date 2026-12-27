@@ -155,6 +155,8 @@
           s.consumables.length,
           s.shopRerolls,
           s.endless,
+          s.round,
+          this.game._bossTier(),
           this.shopTab
         ])
       : `closed:${s.phase}`;
@@ -189,6 +191,10 @@
       .map(section)
       .join("");
     const nextBlind = `Next: blind ${s.round + 1}${s.path?.boss ? " · BOSS" : ""}`;
+    const nextBoss = window.SlotchinkoData.BOSSES.find(b => b.round > s.round);
+    const bossForecast = nextBoss
+      ? `<p class="shop-boss-forecast">Next boss: blind ${nextBoss.round} · ${nextBoss.name} · ${nextBoss.ruleName} · ${nextBoss.rules[this.game._bossTier()]}</p>`
+      : "";
     const chipCount = `${s.chips.length}/${this.game.maxChips()}`;
     const bagCount = `${s.consumables.length}/${this.game._bagMax()}`;
     const tabs = [{ tab: "all", label: "ALL", n: inventory.length }, ...SECTIONS.map(x => ({ ...x, n: count(x.tab) }))];
@@ -218,6 +224,7 @@
       </div>
       <div class="shop-wallet"><span>YOUR COINS</span><b>${s.coins}¢</b><small>${walletNote}</small></div>
       ${loadout}
+      ${bossForecast}
       <div class="shop-tabs" role="tablist" aria-label="Shop sections">
         ${tabs.map(tabButton).join("")}
       </div>

@@ -17,7 +17,14 @@
     if (!st || st.beaten) return;
     if (s.boss === "sonny") {
       const n = new Set(s.cards.map(c => c.suit)).size;
-      $("balls-preview").textContent = `${n > 1 ? "MIXED" : D.SUIT_GLYPHS[s.cards[0].suit]} ${s.balls} BALLS`;
+      if (n > 1 && s.phase === "slot") {
+        const shown = Math.min(5, s.balls),
+          glyphs = Array.from({ length: shown }, (_, i) => D.SUIT_GLYPHS[s.cards[i % s.cards.length].suit]).join(""),
+          extra = s.balls - shown;
+        $("balls-preview").textContent = `${glyphs}${extra ? ` +${extra}` : ""} ${s.balls} BALLS`;
+      } else {
+        $("balls-preview").textContent = `${n > 1 ? "MIXED" : D.SUIT_GLYPHS[s.cards[0].suit]} ${s.balls} BALLS`;
+      }
     }
     if (s.phase === "slot") {
       $("phase-label").textContent = `BOSS · ${st.boss.name.toUpperCase()}`;

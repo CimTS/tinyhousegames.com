@@ -62,8 +62,13 @@
       $("balls-preview").textContent = `${SUIT_GLYPHS[s.primarySuit]} ${plural(s.balls)}`;
       $("balls-left").textContent = `BALLS: ${s.ballsLeft + s.activeBalls}`;
       if ($("drop-breakdown")) $("drop-breakdown").textContent = game.dropBreakdown?.() || "";
-      $("round-earned").textContent = `THIS DROP: ${s.roundScore.toLocaleString("en-US")}`;
       const hn = s.handsMax || BALANCE.HANDS_PER_BLIND;
+      const firstHand = s.phase === "slot" && (s.handsLeft ?? hn) === hn;
+      $("round-earned").textContent = firstHand
+        ? "THIS DROP: 0"
+        : s.phase === "slot"
+          ? `LAST DROP: ${s.roundScore.toLocaleString("en-US")}`
+          : `THIS DROP: ${s.roundScore.toLocaleString("en-US")}`;
       $("tilt-button").hidden = !(s.phase === "drop" && s.tiltReady);
       $("hand-count").textContent = window.SlotchinkoCopy.words(
         `HAND ${Math.min(hn, hn - (s.handsLeft || hn) + 1)} OF ${hn} · TAP CARDS TO HOLD`

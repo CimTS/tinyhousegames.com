@@ -364,9 +364,12 @@
     const PR_TAIL = 5;
     // A mood change cuts to a fresh bar this soon (seconds), while what was playing fades out this fast.
     const CUT_FADE = 0.35,
-      cutLead = () => Math.min(1.2, Math.max(0.3, 0.15 + (1.2 * (st.slow || 250)) / 1000));
+      CUT_LEAD_MAX = 0.6,
+      CUT_TOTAL_MAX = 0.8,
+      cutLead = () => Math.min(CUT_LEAD_MAX, Math.max(0.3, 0.15 + (1.2 * (recentMs || 250)) / 1000));
     // gen: bumped by every mood change, so a bar still being prepared for the old mood is dropped when it arrives.
     let prBusy = false,
+      recentMs = 0,
       gen = 0,
       pending = null;
     // bars rendered and waiting to play, or playing: { T, s, g, snap }
@@ -398,7 +401,7 @@
     function flush() {
       if (!PR || !st.running) return;
       const now = ctx.currentTime,
-        T0 = now + cutLead() + (prBusy ? (st.slow || 250) / 1000 : 0);
+        T0 = now + Math.min(CUT_TOTAL_MAX, cutLead() + (prBusy ? (recentMs || 250) / 1000 : 0));
       gen++;
       const waiting = chunks.filter(c => c.T - 0.05 > now),
         dropped = [...waiting, ...(pending ? [pending] : [])].sort((a, b) => a.T - b.T);
@@ -448,7 +451,11 @@
       st.gT = null;
       oc.startRendering()
         .then(buf => {
-          if (began) st.slow = Math.max(st.slow || 0, Math.round(performance.now() - began));
+          if (began) {
+            const ms = Math.round(performance.now() - began);
+            st.slow = Math.max(st.slow || 0, ms);
+            recentMs = recentMs ? Math.round(recentMs * 0.5 + ms * 0.5) : ms;
+          }
           // the mood changed while this bar was being prepared: it is not played
           if (mine !== gen) return;
           pending = null;

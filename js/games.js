@@ -13,7 +13,7 @@ const safeUrl = (u) => hasText(u) && !/^\s*(javascript|data|vbscript):/i.test(u)
 /* The entries that get a card: a title is required, and a link must be safe. */
 export function visibleGames(list) {
   return (Array.isArray(list) ? list : []).filter(
-    (game) => game && typeof game === 'object' && hasText(game.title) && (game.url === undefined || game.url === '' || safeUrl(game.url))
+    (game) => game && typeof game === 'object' && hasText(game.title) && (game.url === undefined || !hasText(game.url) || safeUrl(game.url))
   );
 }
 
@@ -54,10 +54,18 @@ export function renderGames(list, doc = globalThis.document) {
       card.append(tile);
     }
 
+    const url = hasText(game.url) ? game.url.trim() : '';
+    const playable = url !== '' && url !== '#';
+
     const title = doc.createElement('h3');
     title.className = 'game-card__title';
     title.textContent = game.title;
     card.append(title);
+
+    const status = doc.createElement('span');
+    status.className = 'game-card__status';
+    status.textContent = playable ? 'Playable now' : 'Coming soon';
+    card.append(status);
 
     if (hasText(game.blurb)) {
       const blurb = doc.createElement('p');
@@ -66,8 +74,7 @@ export function renderGames(list, doc = globalThis.document) {
       card.append(blurb);
     }
 
-    const url = hasText(game.url) ? game.url.trim() : '';
-    if (url && url !== '#') {
+    if (playable) {
       const link = doc.createElement('a');
       link.className = 'game-card__link pill';
       link.href = url;

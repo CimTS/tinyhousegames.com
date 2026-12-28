@@ -82,8 +82,20 @@ export function applySeason(date, search, doc, win) {
     running = false;
     if (rafId !== null) { cancelRaf(rafId); rafId = null; }
   }
+  function onResize() {
+    canvas.width = windowRef.innerWidth || 800;
+    canvas.height = windowRef.innerHeight || 600;
+    for (const f of flakes) {
+      f.x = Math.min(Math.max(f.x, 0), canvas.width);
+      f.y = Math.min(Math.max(f.y, 0), canvas.height);
+    }
+  }
   function remove() {
     stop();
+    if (windowRef.removeEventListener) windowRef.removeEventListener('resize', onResize);
+    if (documentRef.removeEventListener) documentRef.removeEventListener('visibilitychange', onVisibility);
+    if (mq.removeEventListener) mq.removeEventListener('change', onMotionChange);
+    else if (mq.removeListener) mq.removeListener(onMotionChange);
     if (canvas.parentNode && canvas.parentNode.removeChild) canvas.parentNode.removeChild(canvas);
     else if (documentRef.body && documentRef.body.contains && documentRef.body.contains(canvas)) documentRef.body.removeChild(canvas);
     controllers.delete(documentRef);
@@ -94,6 +106,7 @@ export function applySeason(date, search, doc, win) {
   if (documentRef.body && documentRef.body.insertBefore && main) documentRef.body.insertBefore(canvas, main);
   else if (documentRef.body && documentRef.body.appendChild) documentRef.body.appendChild(canvas);
   else if (documentRef.appendChild) documentRef.appendChild(canvas);
+  if (windowRef.addEventListener) windowRef.addEventListener('resize', onResize);
   if (documentRef.addEventListener) documentRef.addEventListener('visibilitychange', onVisibility);
   if (mq.addEventListener) mq.addEventListener('change', onMotionChange);
   else if (mq.addListener) mq.addListener(onMotionChange);

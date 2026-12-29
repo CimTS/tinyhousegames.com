@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "slug": "terrarium",
+    "title": "Pocket Terrarium",
+    "blurb": "A living glass-jar ecosystem. Pour sand, soil, water, and seeds and watch it grow.",
+    "status": "live",
+    "url": "labs/terrarium/",
+    "image": "labs/terrarium/preview.webp",
+    "cta": "▶ Open terrarium"
+  }
+]

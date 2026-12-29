@@ -22,7 +22,8 @@ html[data-season="christmas"] nav {
 html[data-season="christmas"] nav::before,
 html[data-season="christmas"] nav::after { pointer-events: none; }
 html[data-season="christmas"] .glass,
-html[data-season="christmas"] .game-card {
+html[data-season="christmas"] .game-card,
+html[data-season="christmas"] .lab-card {
   border: 1.5px solid rgba(255, 217, 168, .65);
   box-shadow: inset 0 0 0 1px rgba(20, 120, 80, .35), 0 0 14px rgba(255, 217, 168, .18);
 }

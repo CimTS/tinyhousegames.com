@@ -13,6 +13,12 @@
 .lab-card{background:rgba(14,12,24,.55);border:1.5px solid rgba(255,196,122,.3);border-radius:22px 18px 24px 16px;display:flex;flex-direction:column;gap:.45rem;padding:.8rem}
 .lab-card:nth-child(odd){transform:rotate(-.8deg)}.lab-card:nth-child(even){transform:rotate(.7deg)}
 .lab-card--soon{border:1.5px dashed rgba(255,196,122,.45);background:rgba(255,170,90,.08);color:#ffd9a8}
+.lab-card__img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px 12px 16px 10px}
+.lab-card__tile{aspect-ratio:16/9;display:grid;place-items:center;border-radius:14px 12px 16px 10px;border:2px dashed rgba(255,196,122,.45);background:rgba(255,170,90,.08);font-size:1rem;color:#ffd9a8}
+.lab-card__title{margin:0;font-size:1rem}
+.lab-card__status{margin:0;font-size:.82rem;line-height:1.4;opacity:.9}
+.lab-card__blurb{margin:0;font-size:.88rem;line-height:1.45;opacity:.9}
+.lab-card__link{margin-top:auto;font-size:.9rem}
 .labs-badge{display:inline-flex;align-items:center;gap:.4rem;margin:0 auto .8rem;padding:.3rem .7rem;border:1px solid rgba(255,196,122,.45);border-radius:999px;background:rgba(14,12,24,.55);color:#ffc47a;font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .glass{display:inline-block;max-width:34rem;padding:1rem 1.4rem;line-height:1.55}
 .glass p{margin:0}

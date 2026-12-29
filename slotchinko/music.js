@@ -364,9 +364,9 @@
     const PR_TAIL = 5;
     // A mood change cuts to a fresh bar this soon (seconds), while what was playing fades out this fast.
     const CUT_FADE = 0.35,
-      CUT_LEAD_MAX = 0.6,
-      CUT_TOTAL_MAX = 0.8,
-      cutLead = () => Math.min(CUT_LEAD_MAX, Math.max(0.3, 0.15 + (1.2 * (recentMs || 250)) / 1000));
+      CUT_LEAD_MAX = 1.2,
+      CUT_TOTAL_MAX = 2.0,
+      cutLead = () => Math.min(CUT_LEAD_MAX, Math.max(0.3, 0.25 + (1.8 * (recentMs || 250)) / 1000));
     // gen: bumped by every mood change, so a bar still being prepared for the old mood is dropped when it arrives.
     let prBusy = false,
       recentMs = 0,
@@ -454,7 +454,7 @@
           if (began) {
             const ms = Math.round(performance.now() - began);
             st.slow = Math.max(st.slow || 0, ms);
-            recentMs = recentMs ? Math.round(recentMs * 0.5 + ms * 0.5) : ms;
+            recentMs = Math.max(ms, Math.round(recentMs * 0.5 + ms * 0.5));
           }
           // the mood changed while this bar was being prepared: it is not played
           if (mine !== gen) return;

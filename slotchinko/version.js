@@ -1,2 +1,2 @@
 /* Written by tools/slotchinko-sw-version.mjs: the build code shown on the title and settings screens. */
-window.SLOTCHINKO_BUILD="5bbe5d9";
+window.SLOTCHINKO_BUILD="8e504b7";

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Terrarium</title>
+<style>
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #10151d; color: #e8eef5; font-family: system-ui, sans-serif; }
+main { text-align: center; padding: 1rem; }
+.jar { display: inline-block; padding: 14px; border: 3px solid rgba(200, 230, 255, 0.45); border-radius: 28px; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 40px rgba(120, 180, 255, 0.15); }
+canvas { display: block; width: min(92vw, 768px); height: auto; image-rendering: pixelated; border-radius: 14px; background: #0b1018; touch-action: none; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 1rem; }
+button { padding: 0.5rem 0.9rem; border-radius: 999px; border: 1px solid #4a6a8a; background: #1c2a3a; color: inherit; cursor: pointer; }
+button[aria-pressed="true"] { background: #4da6d6; color: #08131c; }
+a { color: #9fd3f2; }
+</style>
+</head>
+<body>
+<main>
+<h1>Pocket Terrarium</h1>
+<p>A cozy little jar to play with. No accounts, no tracking, nothing leaves this page.</p>
+<div class="jar"><canvas id="terrarium" width="96" height="64" aria-label="Terrarium jar"></canvas></div>
+<div class="controls" aria-label="Choose what to add">
+<button type="button" data-tool="sand">Sand</button>
+<button type="button" data-tool="water">Water</button>
+<button type="button" data-tool="soil">Soil</button>
+<button type="button" data-tool="seed">Seed</button>
+<button type="button" data-tool="stone">Stone</button>
+<button type="button" data-tool="erase">Erase</button>
+</div>
+<div class="controls">
+<button type="button" id="pause">Pause</button>
+<button type="button" id="step">Step</button>
+<button type="button" id="clear">Clear</button>
+</div>
+<p><a href="../../index.html#labs">Back to labs</a></p>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

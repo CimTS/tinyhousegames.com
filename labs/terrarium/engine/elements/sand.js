@@ -19,7 +19,7 @@ export const sand = {
     }
     const offsets = ctx.rng() < 0.5 ? [-1, 1] : [1, -1];
     for (const dx of offsets) {
-      if (canEnter(ctx, x + dx, y + 1)) {
+      if (canEnter(ctx, x + dx, y) && canEnter(ctx, x + dx, y + 1)) {
         ctx.move(x, y, x + dx, y + 1);
         return;
       }

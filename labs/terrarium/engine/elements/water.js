@@ -14,6 +14,19 @@ function tryOffsets(ctx, x, y, offsets) {
   return false;
 }
 
+function trySide(ctx, x, y, dir) {
+  let farthest = 0;
+  for (let dist = 1; dist <= 3; dist++) {
+    if (!canEnter(ctx, x + dir * dist, y)) break;
+    farthest = dist;
+  }
+  if (farthest > 0) {
+    ctx.move(x, y, x + dir * farthest, y);
+    return true;
+  }
+  return false;
+}
+
 export const water = {
   id: 3,
   name: 'water',
@@ -27,9 +40,8 @@ export const water = {
     }
     const diag = ctx.rng() < 0.5 ? [[-1, 1], [1, 1]] : [[1, 1], [-1, 1]];
     if (tryOffsets(ctx, x, y, diag)) return;
-    if (!ctx.grid.inBounds(x - 1, y + 1) || !ctx.grid.inBounds(x + 1, y + 1)) return;
-    const side = ctx.rng() < 0.5 ? [[-1, 0], [1, 0]] : [[1, 0], [-1, 0]];
-    tryOffsets(ctx, x, y, side);
+    const dir = ctx.rng() < 0.5 ? -1 : 1;
+    if (!trySide(ctx, x, y, dir)) trySide(ctx, x, y, -dir);
   },
 };
 

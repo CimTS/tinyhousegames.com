@@ -15,7 +15,8 @@ export const soil = {
   density: 45,
   state: 'solid',
   step(ctx, x, y) {
-    const waterNeighbor = NEIGHBORS.find(([dx, dy]) => ctx.grid.inBounds(x + dx, y + dy) && ctx.grid.get(x + dx, y + dy) === 3);
+    const waterNeighbors = NEIGHBORS.filter(([dx, dy]) => ctx.grid.inBounds(x + dx, y + dy) && ctx.grid.get(x + dx, y + dy) === 3);
+    const waterNeighbor = waterNeighbors.length ? waterNeighbors[Math.floor(ctx.rng() * waterNeighbors.length)] : undefined;
     if (waterNeighbor) {
       ctx.grid.setMeta(x, y, 1);
       if (ctx.rng() < 0.125) {
@@ -31,7 +32,7 @@ export const soil = {
     }
     const offsets = ctx.rng() < 0.5 ? [-1, 1] : [1, -1];
     for (const dx of offsets) {
-      if (canEnter(ctx, x + dx, y + 1)) {
+      if (canEnter(ctx, x + dx, y) && canEnter(ctx, x + dx, y + 1)) {
         ctx.move(x, y, x + dx, y + 1);
         return;
       }

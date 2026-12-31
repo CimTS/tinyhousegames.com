@@ -25,10 +25,13 @@ export function renderGridToPixels(grid, registry, buffer) {
       const element = registry.byId(id);
       const [r, g, b] = element ? hexToRgb(element.color) : hexToRgb('#0b1018');
       const damp = element && element.name === 'soil' && meta === 1;
+      const grain = element && ['stone', 'sand', 'soil'].includes(element.name)
+        ? (((x * 31 + y * 17) % 5) - 2) * 3
+        : 0;
       const offset = (y * width + x) * 4;
-      buffer[offset] = damp ? Math.min(255, r + 16) : r;
-      buffer[offset + 1] = damp ? Math.min(255, g + 16) : g;
-      buffer[offset + 2] = damp ? Math.min(255, b + 16) : b;
+      buffer[offset] = Math.min(255, Math.max(0, (damp ? Math.max(0, r - 20) : r) + grain));
+      buffer[offset + 1] = Math.min(255, Math.max(0, (damp ? Math.max(0, g - 20) : g) + grain));
+      buffer[offset + 2] = Math.min(255, Math.max(0, (damp ? Math.max(0, b - 20) : b) + grain));
       buffer[offset + 3] = 255;
     }
   }

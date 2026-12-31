@@ -17,7 +17,7 @@ export const soil = {
   step(ctx, x, y) {
     const waterNeighbors = NEIGHBORS.filter(([dx, dy]) => ctx.grid.inBounds(x + dx, y + dy) && ctx.grid.get(x + dx, y + dy) === 3);
     const waterNeighbor = waterNeighbors.length ? waterNeighbors[Math.floor(ctx.rng() * waterNeighbors.length)] : undefined;
-    if (waterNeighbor) {
+    if (waterNeighbor && ctx.grid.getMeta(x, y) !== 1) {
       ctx.grid.setMeta(x, y, 1);
       if (ctx.rng() < 0.125) {
         ctx.grid.set(x + waterNeighbor[0], y + waterNeighbor[1], 0, 0);

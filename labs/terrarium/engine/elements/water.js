@@ -4,17 +4,13 @@ function canEnter(ctx, x, y) {
   return target !== null && target.state === 'empty';
 }
 
-function tryOffsets(ctx, x, y, offsets) {
-  for (const [dx, dy] of offsets) {
-    if (canEnter(ctx, x + dx, y + dy)) {
-      ctx.move(x, y, x + dx, y + dy);
-      return true;
-    }
+function findSideEmpty(ctx, x, y, dir) {
+  let tx = x + dir;
+  while (ctx.grid.inBounds(tx, y) && ctx.grid.get(tx, y) === 6) {
+    tx += dir;
   }
-  return false;
+  return ctx.grid.inBounds(tx, y) && ctx.grid.get(tx, y) === 0 ? tx : -1;
 }
-
-const SCAN_LIMIT = 12;
 
 function moveDown(ctx, x, y, dx, dy) {
   ctx.grid.setMeta(x, y, 0);
@@ -22,8 +18,13 @@ function moveDown(ctx, x, y, dx, dy) {
 }
 
 function moveSide(ctx, x, y, dir) {
+  const tx = findSideEmpty(ctx, x, y, dir);
+  if (tx === -1) {
+    ctx.grid.setMeta(x, y, 0);
+    return;
+  }
   ctx.grid.setMeta(x, y, dir < 0 ? 1 : 2);
-  ctx.move(x, y, x + dir, y);
+  ctx.move(x, y, tx, y);
 }
 
 export const water = {
@@ -48,12 +49,17 @@ export const water = {
     let bestDir = 0;
     let bestDist = Infinity;
     for (const dir of dirs) {
-      for (let dist = 1; dist <= SCAN_LIMIT; dist++) {
+      for (let dist = 1; dist <= ctx.grid.width - 1; dist++) {
         const tx = x + dir * dist;
-        if (!ctx.grid.inBounds(tx, y) || ctx.grid.get(tx, y) !== 0) break;
-        if (dist < bestDist && ctx.grid.inBounds(tx, y + 1) && ctx.grid.get(tx, y + 1) === 0) {
-          bestDir = dir;
-          bestDist = dist;
+        if (!ctx.grid.inBounds(tx, y)) break;
+        const cell = ctx.grid.get(tx, y);
+        if (cell !== 0 && cell !== 6) break;
+        if (cell === 0 && ctx.grid.inBounds(tx, y + 1) && ctx.grid.get(tx, y + 1) === 0) {
+          if (dist < bestDist) {
+            bestDir = dir;
+            bestDist = dist;
+          }
+          break;
         }
       }
     }
@@ -61,8 +67,8 @@ export const water = {
       moveSide(ctx, x, y, bestDir);
       return;
     }
-    const leftBlocked = !ctx.grid.inBounds(x - 1, y) || ctx.grid.get(x - 1, y) !== 0;
-    const rightBlocked = !ctx.grid.inBounds(x + 1, y) || ctx.grid.get(x + 1, y) !== 0;
+    const leftBlocked = findSideEmpty(ctx, x, y, -1) === -1;
+    const rightBlocked = findSideEmpty(ctx, x, y, 1) === -1;
     if (leftBlocked || rightBlocked) {
       ctx.grid.setMeta(x, y, 0);
       return;
